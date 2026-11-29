@@ -279,14 +279,17 @@ export function areaLabels(files) {
 
 /**
  * The ecosystem as dependabot.yml and this policy name it.
- * dependabot/fetch-metadata reports GitHub Actions as `github_actions`, but
- * the configuration key (and every check here) is `github-actions`.
+ * dependabot/fetch-metadata reports Dependabot's internal names: GitHub
+ * Actions as `github_actions` and npm as `npm_and_yarn`, but the
+ * configuration keys (and every check here) are `github-actions` and `npm`.
  *
  * @param {string} ecosystem fetch-metadata `package-ecosystem` output.
  * @return {string} The configured ecosystem name.
  */
 export function dependabotEcosystem(ecosystem) {
-  return ecosystem === 'github_actions' ? 'github-actions' : ecosystem;
+  /** @type {Record<string, string>} */
+  const aliases = { github_actions: 'github-actions', npm_and_yarn: 'npm' };
+  return aliases[ecosystem] ?? ecosystem;
 }
 
 /** @param {string[]} files @param {string} ecosystem */
