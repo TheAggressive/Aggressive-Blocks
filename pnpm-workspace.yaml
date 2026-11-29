@@ -20,9 +20,18 @@ allowBuilds:
 # byte-identical with it; css-tree holds source-map-js at 1.2.1
 # (GHSA-68fv-2mgg-jv7q); and micromark-extension-math (via markdownlint) wants
 # katex 0.16 (GHSA-238p-pmpm-9mq7), which only its HTML renderer loads and
-# markdownlint never calls. Each patched version keeps the CommonJS entry and
-# API those callers use, except simple-git (below). Remove an entry once no
-# dependency resolves below it.
+# markdownlint never calls; @wp-playground/storage (via @wordpress/env) pins
+# isomorphic-git 1.37.6 (GHSA-9qw7-j9xw-fv9c, GHSA-96wc-2m84-2cj7,
+# GHSA-9x82-4j54-863h, GHSA-cw2g-2vwq-88w6); and rimraf 5, test-exclude 7 and
+# Jest 30 want glob 10 and 13, and ESLint, typescript-eslint and markdownlint
+# want minimatch 9 and 10, whose only fixes are glob 14.0.2
+# (GHSA-3g3m-2fjr-6pw4) and minimatch 11.0.1 (GHSA-g3hv-75wg-m249). Those
+# callers use only glob(), globSync(), glob.sync(), minimatch(), and
+# Minimatch#match() and #pattern, which glob 14 and minimatch 11 keep in both
+# their CommonJS and ESM entries; the majors removed makeRe(), Minimatch#regexp,
+# the AST class and walker internals, none of which they touch. Each patched
+# version keeps the CommonJS entry and API those callers use, except simple-git
+# (below). Remove an entry once no dependency resolves below it.
 # Preset 10 uses writer 9 template helpers; semantic-release 25's notes plugin
 # still requests writer 8 (semantic-release/release-notes-generator#1027).
 # Its writeChangelogString API is unchanged. Remove this scoped override when
@@ -39,6 +48,9 @@ overrides:
   'source-map-js@<1.2.2': ^1.2.2
   'katex@<0.18.2': ^0.18.2
   'simple-git@<4.0.1': ^4.0.2
+  'isomorphic-git@<1.38.6': ^1.38.6
+  'glob@>=9.0.0 <14.0.2': ^14.0.2
+  'minimatch@>=7.0.0 <11.0.1': ^11.0.1
 
 # @wordpress/env 11.17 wants simple-git ^3, which has no fix for
 # GHSA-v5rq-49vh-5v5c, GHSA-x6jw-m9v5-85vh, GHSA-858h-whjf-mvg5 or
