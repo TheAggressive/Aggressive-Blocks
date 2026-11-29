@@ -156,6 +156,7 @@ describe('classification', () => {
 
   it('accepts the github_actions ecosystem name fetch-metadata reports', () => {
     assert.equal(dependabotEcosystem('github_actions'), 'github-actions');
+    assert.equal(dependabotEcosystem('npm_and_yarn'), 'npm');
     assert.equal(dependabotEcosystem('npm'), 'npm');
     assert.equal(dependabotEcosystem('composer'), 'composer');
 
