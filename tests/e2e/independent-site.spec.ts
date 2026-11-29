@@ -7,7 +7,11 @@ test.describe('Independent site', () => {
     page,
   }) => {
     await page.goto('/wp-admin/plugins.php');
-    const pluginRow = page.locator('tr[data-slug="aggressive-blocks"]');
+    // A newer release adds an update-notice row with the same slug (until the
+    // version-sync PR lands), so match only the plugin's own row.
+    const pluginRow = page.locator(
+      'tr[data-slug="aggressive-blocks"]:not(.plugin-update-tr)'
+    );
     await expect(pluginRow).toBeVisible();
     await expect(pluginRow.locator('.deactivate a')).toBeVisible();
 
