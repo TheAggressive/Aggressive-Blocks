@@ -14,13 +14,12 @@ overrides:
   postcss-selector-parser@<7.1.6: ^7.1.6
   source-map-js@<1.2.2: ^1.2.2
   katex@<0.18.2: ^0.18.2
-  simple-git@<4.0.1: ^4.0.2
   isomorphic-git@<1.38.6: ^1.38.6
   glob@>=9.0.0 <14.0.2: ^14.0.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
 
 patchedDependencies:
-  '@wordpress/env@11.17.0': 06c85907f8b2db8388481ca985e0afbf262c3c751f174ab0b01de7fdc43feb54
+  '@wordpress/env@12.2.0': 6b485af6b4434793d2739a9e2cfa69775c210603010354f957f9adf21a8da7cf
   braces@3.0.3: 91a1016bf711cac28c5f53df95d4315f68c665f550d05ed22e28e2e75bf5874e
   sprintf-js@1.0.3: 78d38f71e1d695fb51e60e434dbbfb085c0346d4f23558be0bc90de08f580164
 
@@ -105,7 +104,7 @@ importers:
         version: 9.0.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/env':
         specifier: ^12.0.0
-        version: 12.2.0(@types/node@26.6.6)(supports-color@10.2.2)
+        version: 12.2.0(patch_hash=6b485af6b4434793d2739a9e2cfa69775c210603010354f957f9adf21a8da7cf)(@types/node@26.6.6)(supports-color@10.2.2)
       '@wordpress/eslint-plugin':
         specifier: ^27.1.0
         version: 27.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.32)(prettier@3.9.10)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -129,7 +128,7 @@ importers:
         version: 14.2.0(@babel/core@8.0.10)(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))(supports-color@10.2.2)
       '@wordpress/scripts':
         specifier: ^37.0.0
-        version: 37.2.0(d0096dbb4d7c5414f12b5a7780500f1c)
+        version: 37.2.0(1f8b92e4cbd82b4b3a3fc1ffc9d5b4ad)
       '@wordpress/stylelint-config':
         specifier: ^26.1.0
         version: 26.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lightningcss@1.33.0)(postcss@8.5.32)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint-scss@7.3.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
@@ -7280,6 +7279,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -14693,7 +14693,7 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/env@12.2.0(@types/node@26.6.6)(supports-color@10.2.2)':
+  '@wordpress/env@12.2.0(patch_hash=6b485af6b4434793d2739a9e2cfa69775c210603010354f957f9adf21a8da7cf)(@types/node@26.6.6)(supports-color@10.2.2)':
     dependencies:
       '@inquirer/prompts': 7.10.1(@types/node@26.6.6)
       '@wp-playground/cli': 3.1.57(supports-color@10.2.2)
@@ -15140,7 +15140,7 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/scripts@37.2.0(d0096dbb4d7c5414f12b5a7780500f1c)':
+  '@wordpress/scripts@37.2.0(1f8b92e4cbd82b4b3a3fc1ffc9d5b4ad)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@pmmmwh/react-refresh-webpack-plugin': 0.6.3(react-refresh@0.14.2)(type-fest@5.10.0)(webpack-dev-server@6.1.0)(webpack@5.111.1)
@@ -15195,7 +15195,7 @@ snapshots:
       webpack-dev-server: 6.1.0(supports-color@10.2.2)(webpack-cli@5.1.4)(webpack@5.111.1)
     optionalDependencies:
       '@playwright/test': 1.64.1
-      '@wordpress/env': 12.2.0(@types/node@26.6.6)(supports-color@10.2.2)
+      '@wordpress/env': 12.2.0(patch_hash=6b485af6b4434793d2739a9e2cfa69775c210603010354f957f9adf21a8da7cf)(@types/node@26.6.6)(supports-color@10.2.2)
       jest: 30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@minify-html/node'
