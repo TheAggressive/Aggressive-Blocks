@@ -103,10 +103,7 @@ check(
   'The beta updater must use the isolated CI wrapper and verify wp-content restore.'
 );
 
-// simple-git 4 removed the callable default export that @wordpress/env 11.17
-// calls. pnpm-workspace.yaml raises simple-git to 4 and patches that one wp-env
-// version to the named export. A later wp-env leaves the patch unused, so it
-// must call the named export itself, or the patch must move to it.
+// wp-env must use the named export when it loads simple-git 4 or later.
 const wpEnvLib = 'node_modules/@wordpress/env/lib';
 // pnpm links a package's dependencies beside its real directory, not its link.
 const simpleGit = createRequire(
@@ -121,6 +118,6 @@ for (const file of readdirSync(path.join(repositoryRoot, wpEnvLib), {
   check(
     typeof simpleGit === 'function' ||
       !callsDefaultExport.test(readText(path.join(wpEnvLib, file))),
-    `@wordpress/env ${file} calls the simple-git default export, which simple-git 4 removed: point the @wordpress/env patch in pnpm-workspace.yaml at the installed version.`
+    `@wordpress/env ${file} calls the simple-git default export, which simple-git 4 removed: use the named simpleGit export.`
   );
 }

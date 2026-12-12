@@ -1,0 +1,38 @@
+diff --git a/lib/runtime/docker/docker-config.js b/lib/runtime/docker/docker-config.js
+index 7983189bb1e678452a2b9802c4d78159ab7dfb60..3e4d252e62101c603aba7c485a2f46370ba80505 100644
+--- a/lib/runtime/docker/docker-config.js
++++ b/lib/runtime/docker/docker-config.js
+@@ -262,6 +262,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+ 	}
+ 
+ 	let xdebugVersion = 'xdebug';
++	let installXdebug;
+ 
+ 	if ( phpVersion ) {
+ 		const versionTokens = phpVersion.split( '.' );
+@@ -282,6 +283,16 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+ 			);
+ 		}
+ 
++		// The PHP 8.2 coverage gate must not depend on PECL's REST metadata.
++		// Install the verified official archive offline; keep dependency checks.
++		if ( majorVer === 8 && minorVer === 2 ) {
++			installXdebug = `set -eu; \\
++	curl --fail --location --retry 3 --retry-all-errors https://xdebug.org/files/xdebug-3.5.3.tgz -o /tmp/wp-env-xdebug.tgz; \\
++	echo 'f073de91bea046106abf4d6071c963ea71e58571df6ce58948ceca89d121cb2d  /tmp/wp-env-xdebug.tgz' | sha256sum -c -; \\
++	pecl install --offline /tmp/wp-env-xdebug.tgz; \\
++	rm /tmp/wp-env-xdebug.tgz`;
++		}
++
+ 		// For now, we support PHP 7 by installing the final version of Xdebug to
+ 		// support PHP 7 when the environment uses that version. By default, use the
+ 		// latest version.
+@@ -291,7 +302,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+ 	}
+ 
+ 	return `
+-RUN if [ -z "$(pecl list | grep ${ xdebugVersion })" ] ; then pecl install ${ xdebugVersion } ; fi
++RUN ${ installXdebug || `if [ -z "$(pecl list | grep ${ xdebugVersion })" ] ; then pecl install ${ xdebugVersion } ; fi` }
+ RUN docker-php-ext-enable xdebug
+ RUN echo 'xdebug.start_with_request=yes' >> /usr/local/etc/php/php.ini
+ RUN echo 'xdebug.mode=${ xdebugMode }' >> /usr/local/etc/php/php.ini
