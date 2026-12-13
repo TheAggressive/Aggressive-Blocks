@@ -7,7 +7,7 @@ export async function readAnimationAsset(
   page: Page,
   baseURL: string | undefined,
   filename: string,
-  block: 'animate-on-scroll' | 'card-flip' = 'animate-on-scroll'
+  block: 'animate-on-scroll' | 'card-flip' | 'modal' = 'animate-on-scroll'
 ): Promise<string> {
   const assetPath = `build/blocks-interactivity/${block}/${filename}`;
   if (!baseURL) {

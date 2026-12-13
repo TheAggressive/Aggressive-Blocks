@@ -12,7 +12,7 @@
  * @package Aggressive_Blocks
  */
 
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, getElement } from '@wordpress/interactivity';
 import {
   buildExitAnimation,
   calculateScrollDepth,
@@ -44,7 +44,7 @@ interface ModalStore {
     modals: Record<string, ModalState>;
   };
   actions: {
-    init: () => void;
+    init: () => (() => void) | void;
     openModal: () => void;
     closeModal: () => void;
   };
@@ -74,37 +74,21 @@ const modalRefs = new Map<string, ModalRefs>();
 /** Open order ensures Escape dismisses only the top-most modal. */
 const modalStack: string[] = [];
 
-/** Avoid duplicate listeners if an Interactivity API root initializes twice. */
-const boundExternalTriggers = new WeakMap<HTMLElement, Set<string>>();
-const initializedModalIds = new Set<string>();
-
-// ── DOM helpers ───────────────────────────────────────────────────────────────
-
-function getShell(id: string): HTMLElement | null {
-  return (
-    (Array.from(
-      document.getElementsByClassName(
-        'wp-block-aggressive-apparel-modal__shell'
-      )
-    ).find(el => (el as HTMLElement).dataset.modalId === id) as
-      HTMLElement | undefined) ?? null
-  );
-}
+const mountedModals = new Map<
+  string,
+  { dialog: HTMLDialogElement; cleanup: () => void }
+>();
 
 function getDialog(id: string): HTMLDialogElement | null {
-  const dialog = document.getElementById(id);
-  return dialog instanceof HTMLDialogElement &&
-    dialog.classList.contains('wp-block-aggressive-apparel-modal__dialog')
-    ? dialog
-    : null;
+  return mountedModals.get(id)?.dialog ?? null;
 }
 
 /** Keep the browser from closing the dialog before the exit transition ends. */
-function bindDialogDismiss(id: string): void {
-  const dialog = getDialog(id);
-  if (!dialog || dialog.dataset.aaDismissBound === 'true') return;
-  dialog.dataset.aaDismissBound = 'true';
-
+function bindDialogDismiss(
+  dialog: HTMLDialogElement,
+  signal: AbortSignal
+): void {
+  const { id } = dialog;
   const requestClose = (): void => {
     const modalsState = modalRefs.get(id)?.modalsState;
     if (modalsState?.[id]?.isOpen) {
@@ -112,35 +96,46 @@ function bindDialogDismiss(id: string): void {
     }
   };
 
-  dialog.addEventListener('cancel', (event: Event) => {
-    event.preventDefault();
-    requestClose();
-  });
+  dialog.addEventListener(
+    'cancel',
+    event => {
+      event.preventDefault();
+      requestClose();
+    },
+    { signal }
+  );
 
   // A backdrop click is retargeted to the dialog, outside its border box.
   // Ignore clicks on descendants so keyboard activation (clientX 0) is safe.
   // closedby="any" also fires cancel for the same gesture.
-  dialog.addEventListener('click', (event: MouseEvent) => {
-    if (event.target !== dialog) return;
-    if (dialog.classList.contains('is-overlay-disabled')) return;
-    const rect = dialog.getBoundingClientRect();
-    const inside =
-      event.clientX >= rect.left &&
-      event.clientX <= rect.right &&
-      event.clientY >= rect.top &&
-      event.clientY <= rect.bottom;
-    if (inside) return;
-    requestClose();
-  });
+  dialog.addEventListener(
+    'click',
+    event => {
+      if (event.target !== dialog) return;
+      if (dialog.classList.contains('is-overlay-disabled')) return;
+      const rect = dialog.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) requestClose();
+    },
+    { signal }
+  );
 
   // The browser can still close the dialog without our transition: a
   // non-cancelable cancel, or a form with method="dialog" in the content.
   // close fires as a queued task, so after our own dialog.close() it can
   // arrive once the modal has already been reopened. Only a dialog that is
   // still closed needs its state brought in step.
-  dialog.addEventListener('close', () => {
-    if (!dialog.open) requestClose();
-  });
+  dialog.addEventListener(
+    'close',
+    () => {
+      if (!dialog.open) requestClose();
+    },
+    { signal }
+  );
 }
 
 const TRIGGER_CONTROLS =
@@ -181,24 +176,34 @@ function getExternalTriggers(id: string): HTMLElement[] {
 function bindExternalTrigger(
   el: HTMLElement,
   id: string,
-  modalsState: Record<string, ModalState>
+  modalsState: Record<string, ModalState>,
+  signal: AbortSignal
 ): void {
-  const boundIds = boundExternalTriggers.get(el) ?? new Set<string>();
-  if (boundIds.has(id)) return;
-  boundIds.add(id);
-  boundExternalTriggers.set(el, boundIds);
-
-  el.setAttribute('aria-haspopup', 'dialog');
-  el.setAttribute('aria-controls', id);
-
   const isNativeControl =
     el instanceof HTMLButtonElement ||
     el instanceof HTMLInputElement ||
     (el instanceof HTMLAnchorElement && el.hasAttribute('href'));
 
-  if (!isNativeControl) {
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
-    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+  const attributes: Record<string, string> = {
+    'aria-haspopup': 'dialog',
+    'aria-controls': id,
+  };
+  if (!isNativeControl && !el.hasAttribute('role')) attributes.role = 'button';
+  if (!isNativeControl && !el.hasAttribute('tabindex'))
+    attributes.tabindex = '0';
+
+  for (const [name, value] of Object.entries(attributes)) {
+    const previous = el.getAttribute(name);
+    el.setAttribute(name, value);
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (el.getAttribute(name) !== value) return;
+        if (previous === null) el.removeAttribute(name);
+        else el.setAttribute(name, previous);
+      },
+      { once: true }
+    );
   }
 
   const open = (event: Event): void => {
@@ -212,31 +217,35 @@ function bindExternalTrigger(
     openModal(id, modalsState);
   };
 
-  el.addEventListener('click', open);
+  el.addEventListener('click', open, { signal });
 
   // Anchors use native Enter activation; Space is added for button parity.
   // Custom elements receive both Enter and Space activation.
   if (!(el instanceof HTMLButtonElement) && !(el instanceof HTMLInputElement)) {
-    el.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        (event.target instanceof Element &&
-          event.target.closest(EDITABLE_CONTROLS))
-      )
-        return;
-      const isSpace = event.key === ' ' || event.key === 'Spacebar';
-      const isCustomEnter = !isNativeControl && event.key === 'Enter';
-      if ((!isSpace && !isCustomEnter) || event.repeat) {
-        return;
-      }
-      event.preventDefault();
-      openModal(id, modalsState);
-    });
+    el.addEventListener(
+      'keydown',
+      event => {
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          (event.target instanceof Element &&
+            event.target.closest(EDITABLE_CONTROLS))
+        )
+          return;
+        const isSpace = event.key === ' ' || event.key === 'Spacebar';
+        const isCustomEnter = !isNativeControl && event.key === 'Enter';
+        if ((!isSpace && !isCustomEnter) || event.repeat) {
+          return;
+        }
+        event.preventDefault();
+        openModal(id, modalsState);
+      },
+      { signal }
+    );
   }
 }
 
@@ -295,6 +304,7 @@ function openModal(id: string, modalsState: Record<string, ModalState>): void {
   if (modalsState[id].isOpen) return;
 
   const dialogEl = getDialog(id);
+  if (!dialogEl?.isConnected) return;
   let refs = modalRefs.get(id);
   if (refs?.isClosing) {
     // The dialog is still modal through the exit transition, so reopening
@@ -319,23 +329,20 @@ function openModal(id: string, modalsState: Record<string, ModalState>): void {
 
   // Clear any stale exit-animation inline styles from a previous close so
   // the CSS enter animation starts from a clean state.
-  if (dialogEl) clearExitStyles(dialogEl);
+  clearExitStyles(dialogEl);
 
-  if (dialogEl && !dialogEl.open) {
+  if (!dialogEl.open) {
     dialogEl.showModal();
   }
-  if (dialogEl) {
-    void dialogEl.offsetHeight; // Force reflow so the browser captures the "before" state.
-    dialogEl.classList.add('is-open');
-  }
+  void dialogEl.offsetHeight; // Force reflow so the browser captures the "before" state.
+  dialogEl.classList.add('is-open');
 
   modalsState[id].isOpen = true;
 
   requestAnimationFrame(() => {
-    const dialog = getDialog(id);
-    if (dialog && modalsState[id]?.isOpen) {
+    if (getDialog(id) === dialogEl && modalsState[id]?.isOpen) {
       // Focus the dialog so screen readers announce its name before content.
-      dialog.focus();
+      dialogEl.focus();
     }
   });
 }
@@ -350,11 +357,10 @@ function closeModal(id: string, modalsState: Record<string, ModalState>): void {
   if (refs) refs.isClosing = true;
 
   const duration = modalsState[id].animationDuration ?? 300;
-  const shell = getShell(id);
   const dialog = getDialog(id);
 
   // Remove is-open to dismiss backdrop and shell while the exit animation plays.
-  if (shell) shell.classList.remove('is-open');
+  dialog?.classList.remove('is-open');
 
   // Apply exit animation via inline styles — completely independent of the CSS
   // enter-animation classes, so enter and exit can be mixed freely.
@@ -447,7 +453,11 @@ document.addEventListener('keydown', handleDocumentKeydown);
 // ── Auto-trigger registry ─────────────────────────────────────────────────────
 // Add entries here to wire up new automatic open triggers without touching init().
 
-type TriggerSetup = (id: string, modals: Record<string, ModalState>) => void;
+type TriggerSetup = (
+  id: string,
+  modals: Record<string, ModalState>,
+  signal: AbortSignal
+) => void;
 
 const AUTO_TRIGGERS: Array<{ flag: keyof ModalState; setup: TriggerSetup }> = [
   { flag: 'exitIntentTrigger', setup: setupExitIntent },
@@ -458,37 +468,39 @@ const AUTO_TRIGGERS: Array<{ flag: keyof ModalState; setup: TriggerSetup }> = [
 
 function setupExitIntent(
   id: string,
-  modalsState: Record<string, ModalState>
+  modalsState: Record<string, ModalState>,
+  signal: AbortSignal
 ): void {
   const modal = modalsState[id];
   if (!modal) return;
 
   if (isExitIntentDismissed(id, modal.exitIntentReshowDays)) return;
 
-  let triggered = false;
-
   // Arm after 2 seconds to avoid false-triggering on page load.
   let armed = false;
-  setTimeout(() => {
+  const timer = setTimeout(() => {
     armed = true;
   }, 2000);
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
 
   // Desktop: cursor leaving the viewport through the top edge (toward browser chrome).
   // relatedTarget === null confirms the cursor left the document entirely.
-  document.addEventListener('mouseout', (e: MouseEvent) => {
-    if (armed && !triggered && e.relatedTarget === null && e.clientY <= 0) {
-      triggered = true;
+  const handleMouseOut = (event: MouseEvent): void => {
+    if (armed && event.relatedTarget === null && event.clientY <= 0) {
+      document.removeEventListener('mouseout', handleMouseOut);
       openModal(id, modalsState);
       markExitIntentDismissed(id);
     }
-  });
+  };
+  document.addEventListener('mouseout', handleMouseOut, { signal });
 }
 
 // ── Scroll depth detection ────────────────────────────────────────────────────
 
 function setupScrollDepthTrigger(
   id: string,
-  modalsState: Record<string, ModalState>
+  modalsState: Record<string, ModalState>,
+  signal: AbortSignal
 ): void {
   const modal = modalsState[id];
   if (!modal) return;
@@ -510,8 +522,11 @@ function setupScrollDepthTrigger(
     }
   };
 
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  requestAnimationFrame(handleScroll);
+  window.addEventListener('scroll', handleScroll, { passive: true, signal });
+  const frame = requestAnimationFrame(handleScroll);
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame), {
+    once: true,
+  });
 }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
@@ -522,27 +537,55 @@ const { state } = store<ModalStore>('aggressive-blocks/modal', {
   },
   actions: {
     /** Called via data-wp-init. Binds external triggers and handles openOnLoad. */
-    init(): void {
+    init(): (() => void) | void {
       const { id } = getContext<ModalContext>();
-      if (!id || !state.modals[id]) return;
-
-      bindDialogDismiss(id);
-      getExternalTriggers(id).forEach(el =>
-        bindExternalTrigger(el, id, state.modals)
+      const { ref } = getElement();
+      const dialog = ref?.querySelector<HTMLDialogElement>(
+        ':scope > dialog.wp-block-aggressive-apparel-modal__dialog'
       );
+      const modal = state.modals[id];
+      if (!dialog || dialog.id !== id || !modal) return;
 
-      if (initializedModalIds.has(id)) return;
-      initializedModalIds.add(id);
+      const existing = mountedModals.get(id);
+      if (existing?.dialog === dialog) return;
+      existing?.cleanup();
 
-      if (state.modals[id].openOnLoad) {
-        if (!shouldSkipOpenOnLoadOnce(id, state.modals[id].openOnLoadOnce)) {
-          openModal(id, state.modals);
+      const controller = new AbortController();
+      const { signal } = controller;
+      const cleanup = (): void => {
+        if (getDialog(id) !== dialog) return;
+        controller.abort();
+        const refs = modalRefs.get(id);
+        if (refs) cancelPendingClose(dialog, refs);
+        modalRefs.delete(id);
+        removeFromModalStack(id);
+        mountedModals.delete(id);
+        if (modal.isOpen) {
+          modal.isOpen = false;
+          document.dispatchEvent(
+            new CustomEvent('aa:modal:close', { detail: { id } })
+          );
         }
+        dialog.classList.remove('is-open');
+        if (dialog.open) dialog.close();
+      };
+      mountedModals.set(id, { dialog, cleanup });
+
+      bindDialogDismiss(dialog, signal);
+      for (const trigger of getExternalTriggers(id)) {
+        bindExternalTrigger(trigger, id, state.modals, signal);
+      }
+      if (
+        modal.openOnLoad &&
+        !shouldSkipOpenOnLoadOnce(id, modal.openOnLoadOnce)
+      ) {
+        openModal(id, state.modals);
       }
 
       for (const { flag, setup } of AUTO_TRIGGERS) {
-        if (state.modals[id][flag]) setup(id, state.modals);
+        if (modal[flag]) setup(id, state.modals, signal);
       }
+      return cleanup;
     },
 
     openModal(): void {

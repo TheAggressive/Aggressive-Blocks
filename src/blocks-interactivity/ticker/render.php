@@ -211,7 +211,8 @@ $play_label  = __( 'Play animation', 'aggressive-blocks' );
 			'data-wp-context'          => wp_json_encode(
 				array(
 					'isPaused'     => false,
-					'isHeld'       => false,
+					'isHoverHeld'  => false,
+					'isFocusHeld'  => false,
 					'pauseOnHover' => $pause_on_hover,
 					'motionLocked' => false,
 					'controlLabel' => $pause_label,

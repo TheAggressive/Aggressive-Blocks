@@ -219,6 +219,7 @@ describe('createScrollDebugController', () => {
   });
 
   it('shows engine state and progress when configured', () => {
+    const clock = jest.spyOn(performance, 'now').mockReturnValue(200);
     const { controller } = buildController({
       engine: { label: 'Engine', active: 'Active', idle: 'Idle' },
       trackProgress: true,
@@ -236,6 +237,7 @@ describe('createScrollDebugController', () => {
     expect(fills[1].style.width).toBe('42%');
 
     controller.destroy();
+    clock.mockRestore();
   });
 
   it('renders a collapsed legend describing the overlays, matching the config', () => {

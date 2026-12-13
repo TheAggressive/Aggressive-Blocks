@@ -347,32 +347,35 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 	/**
 	 * Caches are cleared after this plugin updates, not after another.
 	 *
+	 * @dataProvider update_event_shape_provider
+	 * @param bool $bulk Whether WordPress ran a bulk update.
 	 * @return void
 	 */
-	public function test_clears_caches_only_after_its_own_update(): void {
+	public function test_clears_caches_only_after_its_own_update( bool $bulk ): void {
 		$this->mock_github( array( $this->release( '2.4.0' ) ) );
 		$this->updates->update( false, $this->installed( '2.3.0' ), $this->plugin_file() );
 
-		$this->updates->clear_after_update(
-			null,
-			array(
-				'action'  => 'update',
-				'type'    => 'plugin',
-				'plugins' => array( 'akismet/akismet.php' ),
-			)
-		);
+		$options = array( 'action' => 'update', 'type' => 'plugin' );
+		$key     = $bulk ? 'plugins' : 'plugin';
+		$this->updates->clear_after_update( null, $options + array( $key => $bulk ? array( 'akismet/akismet.php' ) : 'akismet/akismet.php' ) );
 		$this->assertNotFalse( get_site_transient( Release_Repository::CACHE_KEY ) );
+		$this->assertNotFalse( get_site_transient( Package_Verifier::CACHE_KEY ) );
 
-		$this->updates->clear_after_update(
-			null,
-			array(
-				'action'  => 'update',
-				'type'    => 'plugin',
-				'plugins' => array( $this->plugin_file() ),
-			)
-		);
+		$this->updates->clear_after_update( null, $options + array( $key => $bulk ? array( $this->plugin_file() ) : $this->plugin_file() ) );
 		$this->assertFalse( get_site_transient( Release_Repository::CACHE_KEY ) );
 		$this->assertFalse( get_site_transient( Package_Verifier::CACHE_KEY ) );
+	}
+
+	/**
+	 * WordPress supplies a plugin basename for single updates and a list for bulk updates.
+	 *
+	 * @return array<string, array{bool}>
+	 */
+	public static function update_event_shape_provider(): array {
+		return array(
+			'single' => array( false ),
+			'bulk'   => array( true ),
+		);
 	}
 
 	/**

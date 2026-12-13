@@ -162,6 +162,43 @@ test.describe('Ticker — front end', () => {
     await expect.poll(() => medianStep(tickerRoot(page))).toBeLessThan(0);
   });
 
+  test('hover and keyboard focus hold the ticker independently @webkit', async ({
+    page,
+  }) => {
+    pageId = await createTickerPage(
+      page,
+      { pauseOnHover: true },
+      '<a href="#offer">Read offer</a>'
+    );
+
+    const ticker = tickerRoot(page);
+    const link = ticker.getByRole('link', { name: 'Read offer' });
+    const pause = ticker.locator('.ticker__pause');
+    await ticker.evaluate(root => {
+      const outside = document.createElement('button');
+      outside.id = 'outside-ticker';
+      root.after(outside);
+    });
+
+    await link.focus();
+    await expect(ticker).toHaveClass(/is-paused/);
+    await pause.focus();
+    await expect(ticker).not.toHaveClass(/is-paused/);
+
+    await ticker.hover();
+    await expect(ticker).toHaveClass(/is-paused/);
+    await link.focus();
+    await page.locator('#outside-ticker').focus();
+    await expect(ticker).toHaveClass(/is-paused/);
+    await page.mouse.move(0, 0);
+    await expect(ticker).not.toHaveClass(/is-paused/);
+
+    await ticker.hover();
+    await link.focus();
+    await page.mouse.move(0, 0);
+    await expect(ticker).toHaveClass(/is-paused/);
+  });
+
   test(
     'reduced motion locks the marquee',
     { tag: '@webkit' },

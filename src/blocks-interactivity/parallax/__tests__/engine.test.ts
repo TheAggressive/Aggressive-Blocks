@@ -79,6 +79,7 @@ const buildInstance = (
 beforeEach(() => {
   rafQueue = [];
   now = 0;
+  jest.spyOn(performance, 'now').mockImplementation(() => now);
   window.requestAnimationFrame = (cb: FrameRequestCallback): number => {
     rafQueue.push(cb);
     return rafQueue.length;

@@ -4,7 +4,7 @@
  *
  * Pause model mirrors the hero carousel:
  * - `isPaused` — manual play/pause control.
- * - `isHeld` — temporary hover / focus hold that must not clobber manual pause.
+ * - `isHoverHeld` and `isFocusHeld` — independent temporary holds.
  *
  * Accessible control labels live on `context.controlLabel` (not a `state`
  * getter) so SSR directive processing keeps a real name before hydration.
@@ -28,32 +28,6 @@ import {
 } from './prefs';
 import { destroyTicker, setupTicker } from './runtime';
 import type { TickerContext } from './types';
-
-function rootFromEvent(event: Event): HTMLElement | null {
-  const { ref } = getElement();
-  if (ref instanceof HTMLElement) {
-    return ref;
-  }
-
-  const target = event.currentTarget;
-  return target instanceof HTMLElement ? target : null;
-}
-
-function focusRemainsInRoot(
-  root: HTMLElement | null,
-  relatedTarget: EventTarget | null
-): boolean {
-  if (!root) {
-    return false;
-  }
-
-  if (relatedTarget instanceof Node && root.contains(relatedTarget)) {
-    return true;
-  }
-
-  const active = document.activeElement;
-  return active instanceof Node && root.contains(active);
-}
 
 /** Sync the control's accessible name with manual pause / motion lock. */
 function syncControlLabel(ctx: TickerContext): void {
@@ -87,11 +61,10 @@ store('aggressive-blocks/ticker', {
         new CustomEvent<boolean>(PAUSE_EVENT, { detail: ctx.isPaused })
       );
 
-      // Resuming from the control must clear hover/focus hold. On touch, tap
-      // leaves focus on the button; without this, Play toggles `isPaused` off
-      // but `isHeld` keeps the marquee frozen.
+      // An explicit Play click resumes even while hover or focus holds motion.
       if (!ctx.isPaused) {
-        ctx.isHeld = false;
+        ctx.isHoverHeld = false;
+        ctx.isFocusHeld = false;
       }
 
       syncControlLabel(ctx);
@@ -102,39 +75,25 @@ store('aggressive-blocks/ticker', {
         return;
       }
 
-      ctx.isHeld = true;
+      ctx.isHoverHeld = true;
     },
     mouseLeave() {
-      const ctx = getContext<TickerContext>();
-      if (!ctx.pauseOnHover || !canUseHoverPause()) {
-        return;
-      }
-
-      const { ref } = getElement();
-      const root = ref instanceof HTMLElement ? ref : null;
-      // Keep the hold if keyboard focus is still inside ticker content.
-      if (focusRemainsInRoot(root, null)) {
-        return;
-      }
-
-      ctx.isHeld = false;
+      getContext<TickerContext>().isHoverHeld = false;
     },
     focusIn(event: FocusEvent) {
       // Hold so keyboard users can read moving content — but never when the
       // pause control itself is focused, or Play cannot release the hold.
-      if (isTickerPauseControl(event.target)) {
-        return;
-      }
-
-      getContext<TickerContext>().isHeld = true;
+      getContext<TickerContext>().isFocusHeld = !isTickerPauseControl(
+        event.target
+      );
     },
     focusOut(event: FocusEvent) {
-      const root = rootFromEvent(event);
-      if (focusRemainsInRoot(root, event.relatedTarget)) {
-        return;
-      }
-
-      getContext<TickerContext>().isHeld = false;
+      const { ref } = getElement();
+      const { relatedTarget } = event;
+      getContext<TickerContext>().isFocusHeld =
+        relatedTarget instanceof Node &&
+        !!ref?.contains(relatedTarget) &&
+        !isTickerPauseControl(relatedTarget);
     },
   },
   callbacks: {

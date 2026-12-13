@@ -65,6 +65,11 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 		public static function success( $message ): void {}
 
 		/**
+		 * @param string $message Message.
+		 */
+		public static function error( $message ): void {}
+
+		/**
 		 * @param string   $name     Command name.
 		 * @param callable $callable Command callback.
 		 */

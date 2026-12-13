@@ -253,7 +253,7 @@ final class Plugin_Updates {
 	public function clear_after_update( $upgrader, array $options ): void {
 		unset( $upgrader );
 
-		$plugins = $options['plugins'] ?? array();
+		$plugins = $options['plugins'] ?? array( $options['plugin'] ?? null );
 		if (
 			'update' !== ( $options['action'] ?? null )
 			|| 'plugin' !== ( $options['type'] ?? null )
