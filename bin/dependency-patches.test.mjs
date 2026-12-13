@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { cleanup, workspace } from './lib/script-harness.mjs';
 
 // pnpm's transitive dependency links, rather than an unpatched registry copy.
 const require = createRequire(
@@ -8,6 +11,15 @@ const require = createRequire(
 );
 const braces = require('braces');
 const { sprintf } = require('sprintf-js');
+const { optimize } = require('svgo');
+const requireWpScripts = createRequire(
+  fs.realpathSync(
+    new URL('../node_modules/@wordpress/scripts/package.json', import.meta.url)
+  )
+);
+const packlist = requireWpScripts('npm-packlist');
+
+after(cleanup);
 
 test('braces bounds brace and parenthesis nesting before recursive traversal', () => {
   for (const [open, close] of [
@@ -57,4 +69,48 @@ test('sprintf bounds width and precision before formatting', () => {
   }
   assert.equal(sprintf('%04d %s %.2f', 12, 'ok', 1.25), '0012 ok 1.25');
   assert.equal(sprintf('%(name)s', { name: 'named' }), 'named');
+});
+
+test('npm-packlist expands and excludes files with both walkers', async () => {
+  const root = workspace('ab-packlist');
+  fs.mkdirSync(path.join(root, 'lib'));
+  fs.writeFileSync(
+    path.join(root, 'package.json'),
+    JSON.stringify({
+      name: 'packlist-fixture',
+      version: '1.0.0',
+      files: ['lib/**/*.{js,cjs}', '!lib/internal.js', '.metadata'],
+    })
+  );
+  for (const filename of [
+    'README.md',
+    'lib/index.js',
+    'lib/helper.cjs',
+    'lib/internal.js',
+    'lib/notes.txt',
+    '.metadata',
+  ]) {
+    fs.writeFileSync(path.join(root, filename), '');
+  }
+
+  const expected = [
+    '.metadata',
+    'README.md',
+    'lib/helper.cjs',
+    'lib/index.js',
+    'package.json',
+  ];
+  assert.deepEqual(packlist.sync({ path: root }).sort(), expected);
+  assert.deepEqual((await packlist({ path: root })).sort(), expected);
+});
+
+test('SVGO inlines SVG CSS through the updated selector parser', () => {
+  const source =
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>g>.accent[data-state="active"]{fill:blue}</style>' +
+    '<g><path class="accent" data-state="active" d="M0 0h1"/></g></svg>';
+  const { data } = optimize(source, { plugins: ['inlineStyles'] });
+  assert.equal(
+    data,
+    '<svg xmlns="http://www.w3.org/2000/svg"><g><path data-state="active" d="M0 0h1" style="fill:blue"/></g></svg>'
+  );
 });
