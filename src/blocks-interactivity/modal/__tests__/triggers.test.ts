@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 
 let mockId = '';
+let mockRoot: HTMLElement;
 const mockState = {
   modals: {} as Record<
     string,
@@ -11,7 +12,7 @@ const mockState = {
     }
   >,
 };
-const mockActions: { init?: () => void } = {};
+const mockActions: { init?: () => (() => void) | void } = {};
 jest.mock(
   '@wordpress/interactivity',
   () => ({
@@ -20,6 +21,7 @@ jest.mock(
       return { state: mockState };
     },
     getContext: () => ({ id: mockId }),
+    getElement: () => ({ ref: mockRoot }),
   }),
   { virtual: true }
 );
@@ -29,6 +31,7 @@ beforeAll(async () => {
 });
 let sequence = 0;
 let showModal: jest.Mock;
+let cleanup: (() => void) | void;
 beforeEach(() => {
   mockId = `trigger-test-${++sequence}`;
   mockState.modals[mockId] = {
@@ -43,10 +46,17 @@ beforeEach(() => {
     dialog.open = true;
   });
   dialog.showModal = showModal;
-  document.body.append(dialog);
+  dialog.close = () => {
+    dialog.open = false;
+  };
+  mockRoot = document.createElement('div');
+  mockRoot.append(dialog);
+  document.body.append(mockRoot);
   window.requestAnimationFrame = jest.fn(() => 1);
 });
 afterEach(() => {
+  cleanup?.();
+  cleanup = undefined;
   document.body.innerHTML = '';
   delete mockState.modals[mockId];
 });
@@ -57,7 +67,7 @@ function trigger(html: string): HTMLElement {
   const target = holder.firstElementChild as HTMLElement;
   target.classList.add(`modal-trigger-${mockId}`);
   document.body.append(target);
-  mockActions.init!();
+  cleanup = mockActions.init!();
   return target;
 }
 
