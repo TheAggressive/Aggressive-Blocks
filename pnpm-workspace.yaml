@@ -30,8 +30,11 @@ allowBuilds:
 # Minimatch#match() and #pattern, which glob 14 and minimatch 11 keep in both
 # their CommonJS and ESM entries; the majors removed makeRe(), Minimatch#regexp,
 # the AST class and walker internals, none of which they touch. Each patched
-# version keeps the CommonJS entry and API those callers use, except simple-git
-# (below). Remove an entry once no dependency resolves below it.
+# version keeps the CommonJS entry and API those callers use.
+# Keep cross-spawn 7, ws 7/8, terser 5, and minimatch 11 within their
+# existing majors while applying the fixes in GHSA-w3gc-668g-rf8f,
+# GHSA-37g9-w4hg-h9qr, GHSA-6jpm-p5cq-9q44, and GHSA-3924-r96c-gp9w.
+# Remove an entry once no dependency resolves below it.
 # Preset 10 uses writer 9 template helpers; semantic-release 25's notes plugin
 # still requests writer 8 (semantic-release/release-notes-generator#1027).
 # Its writeChangelogString API is unchanged. Remove this scoped override when
@@ -49,7 +52,11 @@ overrides:
   'katex@<0.18.2': ^0.18.2
   'isomorphic-git@<1.38.6': ^1.38.6
   'glob@>=9.0.0 <14.0.2': ^14.0.2
-  'minimatch@>=7.0.0 <11.0.1': ^11.0.1
+  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'ws@>=7.0.0 <7.5.14': ^7.5.14
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
+  'terser@>=5.0.0 <5.51.3': ^5.51.3
 
 # The wp-env patch pins the PHP 8.2 coverage environment's Xdebug to the official
 # 3.5.3 archive, checks its SHA-256, and installs it offline. PECL REST metadata
