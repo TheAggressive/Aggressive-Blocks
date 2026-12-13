@@ -83,6 +83,55 @@ class Migration_Cli_Test extends WP_UnitTestCase {
 		$this->assertContains( 'Success: Changed 0 post(s), 0 widget instance(s), 0 block(s).', WP_CLI::$output );
 	}
 
+	public function test_migrates_comments_with_noncanonical_whitespace(): void {
+		$legacy  = "<!--\t\nwp:aggressive-apparel/copyright /-->";
+		$post_id = $this->insert_unfiltered( $legacy );
+
+		Cli::migrate( array(), array() );
+
+		$this->assertSame( "<!--\t\nwp:aggressive-blocks/copyright /-->", get_post_field( 'post_content', $post_id ) );
+	}
+
+	public function test_reports_a_failed_post_and_continues_migrating_other_posts(): void {
+		$legacy    = '<!-- wp:aggressive-apparel/copyright /-->';
+		$failed_id = $this->insert_unfiltered( $legacy );
+		$saved_id  = $this->insert_unfiltered( $legacy );
+		$reject    = static function ( bool $empty, array $post ) use ( $failed_id ): bool {
+			return $empty || $failed_id === (int) ( $post['ID'] ?? 0 );
+		};
+
+		add_filter( 'wp_insert_post_empty_content', $reject, 10, 2 );
+		try {
+			Cli::migrate( array(), array() );
+		} finally {
+			remove_filter( 'wp_insert_post_empty_content', $reject, 10 );
+		}
+
+		$this->assertSame( $legacy, get_post_field( 'post_content', $failed_id ) );
+		$this->assertSame( Block_Renamer::rewrite( $legacy )['content'], get_post_field( 'post_content', $saved_id ) );
+		$this->assertStringContainsString( "Warning: Could not update post $failed_id", implode( "\n", WP_CLI::$output ) );
+		$this->assertContains( 'Changed 1 post(s), 0 widget instance(s), 1 block(s).', WP_CLI::$output );
+		$this->assertStringStartsWith( 'Error: ', end( WP_CLI::$output ) );
+	}
+
+	public function test_reports_a_failed_widget_write(): void {
+		$widgets = array( 2 => array( 'content' => '<!-- wp:aggressive-apparel/copyright /-->' ) );
+		update_option( 'widget_block', $widgets );
+
+		$keep_old = static fn( $value, $old_value ) => $old_value;
+		add_filter( 'pre_update_option_widget_block', $keep_old, 10, 2 );
+		try {
+			Cli::migrate( array(), array() );
+		} finally {
+			remove_filter( 'pre_update_option_widget_block', $keep_old, 10 );
+		}
+
+		$this->assertSame( $widgets, get_option( 'widget_block' ) );
+		$this->assertContains( 'Warning: Could not update the block widget option.', WP_CLI::$output );
+		$this->assertContains( 'Changed 0 post(s), 0 widget instance(s), 0 block(s).', WP_CLI::$output );
+		$this->assertStringStartsWith( 'Error: ', end( WP_CLI::$output ) );
+	}
+
 	/**
 	 * Store content as an editor with unfiltered_html would have saved it.
 	 *

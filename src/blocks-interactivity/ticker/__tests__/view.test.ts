@@ -43,7 +43,8 @@ beforeEach(() => {
   document.body.append(mockRoot);
   mockContext = {
     isPaused: false,
-    isHeld: false,
+    isHoverHeld: false,
+    isFocusHeld: false,
     pauseOnHover: true,
     motionLocked: false,
     controlLabel: 'Pause animation',
@@ -74,10 +75,12 @@ it('keeps keyboard focus on Pause and Play, and clears temporary holds on Play',
   expect(document.activeElement).toBe(control);
   expect(mockContext.isPaused).toBe(true);
   expect(mockContext.controlLabel).toBe('Play animation');
-  mockContext.isHeld = true;
+  mockContext.isHoverHeld = true;
+  mockContext.isFocusHeld = true;
   mockStore.actions!.togglePause();
   expect(document.activeElement).toBe(control);
-  expect(mockContext.isHeld).toBe(false);
+  expect(mockContext.isHoverHeld).toBe(false);
+  expect(mockContext.isFocusHeld).toBe(false);
   expect(mockContext.controlLabel).toBe('Pause animation');
 });
 

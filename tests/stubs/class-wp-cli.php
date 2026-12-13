@@ -34,4 +34,8 @@ class WP_CLI {
 	public static function success( string $message ): void {
 		self::$output[] = 'Success: ' . $message;
 	}
+
+	public static function error( string $message ): void {
+		self::$output[] = 'Error: ' . $message;
+	}
 }

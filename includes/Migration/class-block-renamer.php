@@ -50,9 +50,10 @@ class Block_Renamer {
 	);
 
 	/**
-	 * Candidate LIKE fragment.
+	 * SQL prefilter for legacy names. The block processor checks delimiters
+	 * and accepts the whitespace WordPress allows before the block name.
 	 */
-	public const CANDIDATE_LIKE = '%<!-- wp:aggressive-apparel/%';
+	public const CANDIDATE_LIKE = '%wp:aggressive-apparel/%';
 
 	private const LEGACY_NAMESPACE = 'aggressive-apparel/';
 

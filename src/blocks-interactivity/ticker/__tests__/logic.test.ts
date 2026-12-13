@@ -91,7 +91,8 @@ describe('getTickerLoopPhase', () => {
 describe('isEffectivelyPaused', () => {
   const running = {
     isPaused: false,
-    isHeld: false,
+    isHoverHeld: false,
+    isFocusHeld: false,
     motionLocked: false,
   };
 
@@ -101,20 +102,15 @@ describe('isEffectivelyPaused', () => {
 
   it.each([
     ['manual pause', { isPaused: true }],
-    ['hover/focus hold', { isHeld: true }],
+    ['hover hold', { isHoverHeld: true }],
+    ['focus hold', { isFocusHeld: true }],
     ['reduced-motion lock', { motionLocked: true }],
   ])('is true for %s', (_label, change) => {
     expect(isEffectivelyPaused({ ...running, ...change })).toBe(true);
   });
 
   it('keeps manual pause while a hold is cleared', () => {
-    expect(
-      isEffectivelyPaused({
-        isPaused: true,
-        isHeld: false,
-        motionLocked: false,
-      })
-    ).toBe(true);
+    expect(isEffectivelyPaused({ ...running, isPaused: true })).toBe(true);
   });
 });
 

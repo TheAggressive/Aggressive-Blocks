@@ -58,6 +58,7 @@ class Cli {
 			'blocks'  => 0,
 			'widgets' => 0,
 		);
+		$failed = false;
 
 		global $wpdb;
 		// One-shot WP-CLI migration: WP_Query cannot search serialized block
@@ -70,6 +71,10 @@ class Cli {
 				Block_Renamer::CANDIDATE_LIKE
 			)
 		);
+		if ( '' !== $wpdb->last_error ) {
+			WP_CLI::error( 'Could not read posts to migrate.' );
+			return;
+		}
 
 		foreach ( (array) $ids as $id ) {
 			$post = get_post( (int) $id );
@@ -82,19 +87,6 @@ class Cli {
 				continue;
 			}
 
-			++$report['posts'];
-			$report['blocks'] += $result['count'];
-
-			WP_CLI::log(
-				sprintf(
-					'%s post %d (%s) — %d block(s)',
-					$dry_run ? 'Would update' : 'Updated',
-					$post->ID,
-					$post->post_type,
-					$result['count']
-				)
-			);
-
 			if ( ! $dry_run ) {
 				// wp_update_post() unslashes its input. Without wp_slash() it
 				// strips the backslash from every JSON escape in block
@@ -105,7 +97,7 @@ class Cli {
 				// markup, so the stored content goes back exactly as rewritten.
 				kses_remove_filters();
 				try {
-					wp_update_post(
+					$updated = wp_update_post(
 						wp_slash(
 							array(
 								'ID'           => $post->ID,
@@ -117,12 +109,38 @@ class Cli {
 				} finally {
 					kses_init();
 				}
+
+				if ( $post->ID !== $updated ) {
+					$failed = true;
+					WP_CLI::warning(
+						sprintf(
+							'Could not update post %d (%s): %s',
+							$post->ID,
+							$post->post_type,
+							is_wp_error( $updated ) ? $updated->get_error_message() : 'WordPress did not save it.'
+						)
+					);
+					continue;
+				}
 			}
+
+			++$report['posts'];
+			$report['blocks'] += $result['count'];
+			WP_CLI::log(
+				sprintf(
+					'%s post %d (%s) — %d block(s)',
+					$dry_run ? 'Would update' : 'Updated',
+					$post->ID,
+					$post->post_type,
+					$result['count']
+				)
+			);
 		}
 
 		$widget_block = get_option( 'widget_block' );
 		if ( is_array( $widget_block ) ) {
-			$changed = false;
+			$widgets = 0;
+			$blocks  = 0;
 			foreach ( $widget_block as $index => $widget ) {
 				if ( ! is_array( $widget ) || ! isset( $widget['content'] ) || ! is_string( $widget['content'] ) ) {
 					continue;
@@ -134,24 +152,35 @@ class Cli {
 				}
 
 				$widget_block[ $index ]['content'] = $result['content'];
-				++$report['widgets'];
-				$report['blocks'] += $result['count'];
-				$changed           = true;
+				++$widgets;
+				$blocks += $result['count'];
 			}
 
-			if ( $changed && ! $dry_run ) {
-				update_option( 'widget_block', $widget_block );
+			if ( $widgets > 0 ) {
+				if ( $dry_run || update_option( 'widget_block', $widget_block ) ) {
+					$report['widgets'] = $widgets;
+					$report['blocks'] += $blocks;
+				} else {
+					$failed = true;
+					WP_CLI::warning( 'Could not update the block widget option.' );
+				}
 			}
 		}
 
-		WP_CLI::success(
-			sprintf(
-				'%s %d post(s), %d widget instance(s), %d block(s).',
-				$dry_run ? 'Would change' : 'Changed',
-				$report['posts'],
-				$report['widgets'],
-				$report['blocks']
-			)
+		$summary = sprintf(
+			'%s %d post(s), %d widget instance(s), %d block(s).',
+			$dry_run ? 'Would change' : 'Changed',
+			$report['posts'],
+			$report['widgets'],
+			$report['blocks']
 		);
+
+		if ( $failed ) {
+			WP_CLI::log( $summary );
+			WP_CLI::error( 'The migration did not finish. Resolve the reported errors and rerun it.' );
+			return;
+		}
+
+		WP_CLI::success( $summary );
 	}
 }

@@ -20,7 +20,8 @@ export interface TickerPauseState {
   /** Manual pause from the play/pause control. */
   isPaused: boolean;
   /** Temporary hold from hover / keyboard focus. */
-  isHeld: boolean;
+  isHoverHeld: boolean;
+  isFocusHeld: boolean;
   /** Reduced-motion lock — animation must not run; control stays disabled. */
   motionLocked: boolean;
 }
@@ -89,7 +90,12 @@ export function isTickerReverseDirection(
  * Manual pause, hover/focus hold, or reduced-motion lock all freeze motion.
  */
 export function isEffectivelyPaused(state: TickerPauseState): boolean {
-  return state.isPaused || state.isHeld || state.motionLocked;
+  return (
+    state.isPaused ||
+    state.isHoverHeld ||
+    state.isFocusHeld ||
+    state.motionLocked
+  );
 }
 
 /**

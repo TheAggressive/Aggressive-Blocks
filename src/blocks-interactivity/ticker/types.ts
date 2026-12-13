@@ -37,8 +37,10 @@ export type TickerAttributes = {
 export interface TickerContext {
   /** Manual pause from the play/pause control. */
   isPaused: boolean;
-  /** Temporary hold from hover / keyboard focus. */
-  isHeld: boolean;
+  /** Temporary hold from pointer hover. */
+  isHoverHeld: boolean;
+  /** Temporary hold while the moving content has keyboard focus. */
+  isFocusHeld: boolean;
   /** When true, hover temporarily holds the marquee. */
   pauseOnHover: boolean;
   /**
