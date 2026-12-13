@@ -34,6 +34,10 @@ allowBuilds:
 # Keep cross-spawn 7, ws 7/8, terser 5, and minimatch 11 within their
 # existing majors while applying the fixes in GHSA-w3gc-668g-rf8f,
 # GHSA-37g9-w4hg-h9qr, GHSA-6jpm-p5cq-9q44, and GHSA-3924-r96c-gp9w.
+# Glob 14.0.9 includes the fixes for GHSA-c6wh-w8c3-cv3g and its follow-ups.
+# The npm-packlist 3 patch adapts its callback-based glob calls to that major.
+# SVGO 3 and css-select 5 load css-what 8.1.0 through Node 24's require(esm)
+# support (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff).
 # Remove an entry once no dependency resolves below it.
 # Preset 10 uses writer 9 template helpers; semantic-release 25's notes plugin
 # still requests writer 8 (semantic-release/release-notes-generator#1027).
@@ -51,7 +55,10 @@ overrides:
   'source-map-js@<1.2.2': ^1.2.2
   'katex@<0.18.2': ^0.18.2
   'isomorphic-git@<1.38.6': ^1.38.6
-  'glob@>=9.0.0 <14.0.2': ^14.0.2
+  'glob@>=9.0.0 <14.0.9': ^14.0.9
+  'npm-packlist@3.0.0>glob': ^14.0.9
+  'css-select@5.2.2>css-what': ^8.1.0
+  'svgo@3.3.5>css-what': ^8.1.0
   'minimatch@>=7.0.0 <11.0.10': ^11.0.10
   'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
   'ws@>=7.0.0 <7.5.14': ^7.5.14
@@ -71,4 +78,5 @@ allowUnusedPatches: true
 patchedDependencies:
   'braces@3.0.3': patches/braces@3.0.3.patch
   'sprintf-js@1.0.3': patches/sprintf-js@1.0.3.patch
+  'npm-packlist@3.0.0': patches/npm-packlist@3.0.0.patch
   '@wordpress/env@12.2.0': patches/@wordpress__env@12.2.0.patch

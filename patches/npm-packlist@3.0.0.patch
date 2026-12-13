@@ -1,0 +1,20 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -34,2 +34,2 @@
+ const fs = require('fs')
+-const glob = require('glob')
++const { glob, globSync } = require('glob')
+@@ -405,4 +405,5 @@
+ class Walker extends npmWalker(IgnoreWalker) {
+   globFiles (pattern, cb) {
+-    glob(pattern, { dot: true, cwd: this.path, nocase: true }, cb)
++    glob(pattern, { dot: true, cwd: this.path, nocase: true })
++      .then(files => cb(null, files), cb)
+   }
+@@ -420,4 +421,4 @@
+ class WalkerSync extends npmWalker(IgnoreWalkerSync) {
+   globFiles (pattern, cb) {
+-    cb(null, glob.sync(pattern, { dot: true, cwd: this.path, nocase: true }))
++    cb(null, globSync(pattern, { dot: true, cwd: this.path, nocase: true }))
+   }
