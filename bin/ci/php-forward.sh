@@ -12,14 +12,15 @@
 # schedule, rather than in a development environment that disagrees with the
 # gate.
 #
-# Usage: bin/ci/php-forward.sh <php-version>
-#   e.g. bin/ci/php-forward.sh 8.4
+# Usage: bin/ci/php-forward.sh <php-version> [wordpress-version]
+#   e.g. bin/ci/php-forward.sh 8.6 7.2
 #
 # Uses its own wp-env home and ports so it never disturbs the parity
 # environment that `pnpm qa:ci` depends on.
 set -euo pipefail
 
-PHP_VERSION="${1:?Usage: php-forward.sh <php-version> (e.g. 8.4)}"
+PHP_VERSION="${1:?Usage: php-forward.sh <php-version> [wordpress-version]}"
+WORDPRESS_VERSION="${2:-}"
 
 # Deliberately not anchored to 8.x: this lane must keep working when the theme
 # eventually targets PHP 9, without a code change nobody will remember to make.
@@ -36,6 +37,13 @@ echo "=== PHP ${PHP_VERSION} forward-compatibility run ==="
 # wp-env reads these overrides ahead of bin/ci/.wp-env.json, so the committed
 # parity configuration stays the single source of truth for everything else.
 export WP_ENV_PHP_VERSION="${PHP_VERSION}"
+if [[ -n "${WORDPRESS_VERSION}" ]]; then
+	if [[ ! "${WORDPRESS_VERSION}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+		echo "Expected a stable WordPress version such as 7.2, got '${WORDPRESS_VERSION}'." >&2
+		exit 2
+	fi
+	export WP_ENV_CORE="https://wordpress.org/wordpress-${WORDPRESS_VERSION}.zip"
+fi
 # Lives under .cache/ because every scanner in the repo already excludes
 # that tree (phpcs.xml.dist, bin/i18n/lib.sh, .gitignore). A new
 # top-level directory would silently become PHPCS input — it did, and
@@ -44,4 +52,4 @@ export AA_CI_WP_ENV_HOME="${REPO_ROOT}/.cache/ci/wp-env-forward"
 export WP_ENV_PORT=9940
 export WP_ENV_TESTS_PORT=9941
 
-exec bash "${SCRIPT_DIR}/php.sh"
+exec bash "${SCRIPT_DIR}/php.sh" --no-coverage

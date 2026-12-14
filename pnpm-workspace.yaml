@@ -65,7 +65,7 @@ overrides:
   'ws@>=8.0.0 <8.23.0': ^8.23.0
   'terser@>=5.0.0 <5.51.3': ^5.51.3
 
-# The wp-env patch pins the PHP 8.2 coverage environment's Xdebug to the official
+# The wp-env patch pins the PHP 8.3 coverage environment's Xdebug to the official
 # 3.5.3 archive, checks its SHA-256, and installs it offline. PECL REST metadata
 # failures otherwise prevent tests from starting. Remove this part once wp-env
 # provides a pinned, verified installation without a PECL metadata dependency.

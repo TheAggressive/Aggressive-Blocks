@@ -14,9 +14,9 @@ index 7983189bb1e678452a2b9802c4d78159ab7dfb60..3e4d252e62101c603aba7c485a2f4637
  			);
  		}
  
-+		// The PHP 8.2 coverage gate must not depend on PECL's REST metadata.
++		// The PHP 8.3 coverage gate must not depend on PECL's REST metadata.
 +		// Install the verified official archive offline; keep dependency checks.
-+		if ( majorVer === 8 && minorVer === 2 ) {
++		if ( majorVer === 8 && minorVer === 3 ) {
 +			installXdebug = `set -eu; \\
 +	curl --fail --location --retry 3 --retry-all-errors https://xdebug.org/files/xdebug-3.5.3.tgz -o /tmp/wp-env-xdebug.tgz; \\
 +	echo 'f073de91bea046106abf4d6071c963ea71e58571df6ce58948ceca89d121cb2d  /tmp/wp-env-xdebug.tgz' | sha256sum -c -; \\
