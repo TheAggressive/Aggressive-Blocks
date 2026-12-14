@@ -58,7 +58,7 @@ jobs:
         run: pnpm ci:build
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Start latest Beta/RC environment
         run: |

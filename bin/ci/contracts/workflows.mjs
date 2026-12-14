@@ -97,10 +97,13 @@ if (missingJobs.length > 0) {
   );
 }
 
+const installCiBrowsers =
+  'bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install';
+
 const PARITY_JOBS = {
   'lint-frontend': {
     setup: [
-      'sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gettext',
+      "bash bin/ci/with-ubuntu-apt.sh bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gettext'",
       'pnpm install --frozen-lockfile',
     ],
     lanes: ['pnpm ci:frontend'],
@@ -112,7 +115,7 @@ const PARITY_JOBS = {
   },
   test: { setup: ['pnpm install --frozen-lockfile'], lanes: ['pnpm ci:php'] },
   e2e: {
-    setup: ['pnpm install --frozen-lockfile', 'pnpm test:e2e:install'],
+    setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
     lanes: ['pnpm ci:e2e'],
   },
   package: {
@@ -120,15 +123,15 @@ const PARITY_JOBS = {
     lanes: ['pnpm ci:package'],
   },
   'artifact-acceptance': {
-    setup: ['pnpm install --frozen-lockfile', 'pnpm test:e2e:install'],
+    setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
     lanes: ['pnpm ci:artifact'],
   },
   'wp-floor': {
-    setup: ['pnpm install --frozen-lockfile', 'pnpm test:e2e:install'],
+    setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
     lanes: ['pnpm ci:floor'],
   },
   visual: {
-    setup: ['pnpm install --frozen-lockfile', 'pnpm test:e2e:install'],
+    setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
     lanes: ['pnpm ci:visual'],
   },
 };

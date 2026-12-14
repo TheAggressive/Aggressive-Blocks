@@ -79,4 +79,4 @@ patchedDependencies:
   'braces@3.0.3': patches/braces@3.0.3.patch
   'sprintf-js@1.0.3': patches/sprintf-js@1.0.3.patch
   'npm-packlist@3.0.0': patches/npm-packlist@3.0.0.patch
-  '@wordpress/env@12.2.0': patches/@wordpress__env@12.2.0.patch
+  '@wordpress/env@12.3.0': patches/@wordpress__env@12.3.0.patch
