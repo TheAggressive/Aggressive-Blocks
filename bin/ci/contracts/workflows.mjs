@@ -514,7 +514,7 @@ for (const array of ['AA_PACKAGE_INCLUDE', 'AA_PACKAGE_REQUIRED']) {
   check(releaseLib.includes(array), `bin/release/lib.sh must define ${array}.`);
 }
 
-const phpFloor = '8.2';
+const phpFloor = '8.3';
 const declaredPhp = /^ \* Requires PHP:\s*(\S+)$/mu.exec(pluginHeader)?.[1];
 const composerPhp = composerJson.require?.php;
 const composerPlatformPhp = composerJson.config?.platform?.php;
@@ -526,7 +526,7 @@ const PHP_FLOOR_DECLARATIONS = [
   ['plugin header "Requires PHP"', declaredPhp, phpFloor],
   ['composer.json require.php', composerPhp, `>=${phpFloor}`],
   ['composer.json config.platform.php', composerPlatformPhp, `${phpFloor}.0`],
-  ['phpstan.neon phpVersion', phpstanTarget, '80200'],
+  ['phpstan.neon phpVersion', phpstanTarget, '80300'],
   ['bin/ci/.wp-env.json phpVersion', wpEnv.phpVersion, phpFloor],
   [
     'bin/ci/artifact/.wp-env.json phpVersion',
@@ -544,6 +544,7 @@ for (const [source, actual, expected] of PHP_FLOOR_DECLARATIONS) {
 }
 
 const forwardVersions = flowSequence(phpForwardWorkflow, 'php');
+const forwardMatrix = parseJobs(phpForwardWorkflow).php?.strategy?.matrix;
 
 check(
   phpForwardWorkflow.includes('schedule:'),
@@ -567,6 +568,12 @@ check(
 );
 
 check(
+  phpForwardLane.includes('WP_ENV_CORE') &&
+    phpForwardLane.includes('--no-coverage'),
+  'bin/ci/php-forward.sh must allow a WordPress version and run without Xdebug coverage.'
+);
+
+check(
   phpForwardLane.includes(
     'AA_CI_WP_ENV_HOME="${REPO_ROOT}/.cache/ci/wp-env-forward"'
   ),
@@ -574,11 +581,24 @@ check(
 );
 
 check(
-  forwardVersions.length > 0,
-  'php-forward-compatibility.yml declares no PHP matrix versions.'
+  ['8.4', '8.5'].every(version => forwardVersions.includes(version)) &&
+    ['7.0', '7.1.2'].every(version =>
+      forwardMatrix?.wordpress?.includes(version)
+    ),
+  'php-forward-compatibility.yml must cover PHP 8.4 and 8.5 on WordPress 7.0 and 7.1.'
 );
 
-for (const version of forwardVersions) {
+check(
+  forwardMatrix?.include?.some(
+    entry => entry.php === '8.6' && entry.wordpress === '7.2'
+  ),
+  'php-forward-compatibility.yml must pair PHP 8.6 with WordPress 7.2.'
+);
+
+for (const version of [
+  ...forwardVersions,
+  ...(forwardMatrix?.include ?? []).map(entry => entry.php),
+]) {
   check(
     isNewerThan(version, phpFloor),
     `php-forward-compatibility.yml tests PHP ${version}, which is not newer than ${phpFloor}.`

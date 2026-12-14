@@ -9,7 +9,7 @@ The plugin is developed and tested against WordPress VIP Coding Standards. It is
 ## Requirements
 
 * WordPress 7.0 or later
-* PHP 8.2 or later
+* PHP 8.3 or later. PHP 8.5 is recommended for production.
 * Node 24 and pnpm 11 for development
 
 ## Local development

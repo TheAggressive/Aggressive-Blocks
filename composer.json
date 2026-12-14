@@ -10,7 +10,7 @@
     }
   ],
   "require": {
-    "php": ">=8.2"
+    "php": ">=8.3"
   },
   "require-dev": {
     "automattic/vipwpcs": "^3.1",
@@ -51,7 +51,7 @@
     },
     "optimize-autoloader": true,
     "platform": {
-      "php": "8.2.0"
+      "php": "8.3.0"
     },
     "sort-packages": true
   }

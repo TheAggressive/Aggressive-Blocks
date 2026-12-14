@@ -98,7 +98,7 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 		$this->assertSame( 'aggressive-blocks', $update['slug'] );
 		$this->assertSame( '7.0', $update['requires'] );
 		$this->assertSame( '7.1', $update['tested'] );
-		$this->assertSame( '8.2', $update['requires_php'] );
+		$this->assertSame( '8.3', $update['requires_php'] );
 	}
 
 	/**
@@ -420,7 +420,7 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 		$this->assertIsObject( $info );
 		$this->assertSame( 'Aggressive Blocks', $info->name );
 		$this->assertSame( '2.4.0', $info->version );
-		$this->assertSame( '8.2', $info->requires_php );
+		$this->assertSame( '8.3', $info->requires_php );
 		$this->assertStringNotContainsString( '<script>', $info->sections['changelog'] );
 		$this->assertStringContainsString( '&lt;script&gt;', $info->sections['changelog'] );
 		$this->assertFalse( $this->updates->plugin_information( false, 'plugin_information', (object) array( 'slug' => 'akismet' ) ) );
@@ -538,7 +538,7 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 					return self::response( (string) wp_json_encode( $releases ) );
 				}
 				if ( 1 === preg_match( '#^https://raw\.githubusercontent\.com/TheAggressive/Aggressive-Blocks/v[\d.]+/readme\.txt$#', $url ) ) {
-					return self::response( "=== Aggressive Blocks ===\nRequires at least: 7.0\nTested up to: 7.1\nRequires PHP: 8.2\nStable tag: 2.4.0\n" );
+					return self::response( "=== Aggressive Blocks ===\nRequires at least: 7.0\nTested up to: 7.1\nRequires PHP: 8.3\nStable tag: 2.4.0\n" );
 				}
 				if ( str_ends_with( $url, '.zip.sha256' ) ) {
 					return self::response( $checksum . '  aggressive-blocks.zip' );

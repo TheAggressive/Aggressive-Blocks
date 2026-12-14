@@ -8,14 +8,14 @@ This document is the contract between local development, GitHub Actions, and the
 
 | Surface | Version | Enforced by |
 | --- | --- | --- |
-| PHP floor | 8.2 | plugin header, `composer.json`, `phpstan.neon`, `bin/ci/.wp-env.json` |
-| WordPress floor | 7.0+ | plugin header, floor lane (`pnpm ci:floor`) on WordPress 7.0 with PHP 8.2 |
+| PHP floor | 8.3 | plugin header, `composer.json`, `phpstan.neon`, `bin/ci/.wp-env.json` |
+| WordPress floor | 7.0+ | plugin header, floor lane (`pnpm ci:floor`) on WordPress 7.0 with PHP 8.3 |
 | Primary CI WordPress | 7.1.2 | `bin/ci/.wp-env.json` |
 | Browsers | Chromium: every E2E test. WebKit: tests tagged `@webkit` (focus and `inert`, `<dialog>`, scroll and scroll-driven animation, pointer input, reduced motion) | `playwright.config.ts` |
 | Node | 24.18.0 | `.node-version`, `bin/ci/node.sh`, workflow `NODE_VERSION` |
 | pnpm | 11.21.0 | `packageManager` |
 
-Forward PHP 8.3/8.4 and WordPress Beta/RC run on a schedule. They are early-warning signals and do not block merges.
+The scheduled PHP compatibility jobs test PHP 8.4 and 8.5 on WordPress 7.0 and 7.1, and PHP 8.6 on WordPress 7.2. PHP compatibility and WordPress Beta/RC are advisory checks.
 
 ## Merge gates
 
@@ -95,7 +95,7 @@ Block assets load through `block.json` and WordPress's on-demand block asset loa
 
 `Requires at least` and `Requires PHP` in the plugin header are claims. The floor lane (`bin/ci/wp-floor.sh`) proves them on every code change, since the primary environment runs a newer WordPress.
 
-It reads both values from the header, so there is no second pin to drift. It installs the release ZIP on the first release of that WordPress branch (7.0 means 7.0.0) and, in CI, refuses to run on any PHP but the declared one (8.2). Then it checks that:
+It reads both values from the header. It installs the release ZIP on the first release of that WordPress branch (7.0 means 7.0.0) and checks that CI runs on the declared PHP version (8.3). It also checks:
 
 * the plugin activates on Twenty Twenty-Five, and every block in `build/blocks-manifest.php` registers;
 * `independent-site.spec.ts` and `copyright.spec.ts` pass: the blocks are in the inserter and the server-rendered Copyright block renders;
@@ -130,7 +130,7 @@ Measured when set: 0-17 ms blocking, 0.0001 CLS, and 40-88 ms for the slowest in
 
 PHPCS runs WordPress, WordPress-Core, WordPress-Docs, WordPress-Extra, and WordPress-VIP-Go. Warnings are failures. The plugin text domain is `aggressive-blocks`.
 
-PHPCompatibility 9.x is a Composer dependency but is not enabled as a PHPCS ruleset because it conflicts with WPCS 3 / PHPCS 3.13 (same constraint as Aggressive Apparel). The 8.2 floor is still enforced by Composer, PHPStan, the plugin header, and the PHP 8.2 wp-env lane.
+PHPCompatibility 9.x conflicts with WPCS 3 and PHPCS 3.13. Composer, PHPStan, the plugin header, and the PHP 8.3 wp-env lane enforce the PHP floor.
 
 PHPStan runs at level 8 on `aggressive-blocks.php`, `includes/`, and `src/`. There is no giant baseline. The only documented typing exception is WordPress stub optimism (`treatPhpDocTypesAsCertain: false`).
 
@@ -162,7 +162,7 @@ Pull requests audit production npm dependencies only, and the PHP lane's `compos
 
 To clear an advisory from the issue, update the package that pulls it in. If that package still pins a vulnerable version, add a floor to `overrides` in `pnpm-workspace.yaml` (for example `'qs@<6.16.0': ^6.16.0`), after checking that the patched version keeps the API its callers use, and record why beside it. When the fix crosses a major that a caller cannot load as it is, patch the caller with `pnpm patch`, pinned to its exact version. `pnpm ci:audit` runs the same audit locally and exits 1 while anything is open.
 
-For PHP 8.2 coverage, the `@wordpress/env` patch installs Xdebug from a pinned archive and verifies its SHA-256 without contacting PECL for metadata. When updating wp-env, carry that patch forward until the upstream installer provides the same guarantees. `bin/wp-env/xdebug.test.mjs` checks all four generated Dockerfiles and verifies that installer failures stop the build.
+For coverage on PHP 8.3, the `@wordpress/env` patch verifies a pinned Xdebug archive by SHA-256 and installs it offline. Keep the patch until wp-env provides a verified installer. `bin/wp-env/xdebug.test.mjs` checks all four generated Dockerfiles and verifies that installer failures stop the build. The scheduled PHP jobs run the same test suites without code coverage.
 
 An advisory that no published version fixes can be accepted in `ACCEPTED_ADVISORIES` in `bin/ci/dependency-audit.mjs`, with the reason it does not reach this repository. The audit asks the npm registry for the package's versions on every run and holds the advisory out only while none of them satisfies its patched range, so it is reported again, with a notifying comment, the week a fix ships. The issue lists accepted advisories beneath the open ones. Accept only what has no fix; anything with a fix gets a floor or an update.
 
@@ -187,7 +187,7 @@ Recovery procedure: `.github/workflows/release-recovery.yml` with the tag to reb
 | Workflow | Cadence | Blocks merge? |
 | --- | --- | --- |
 | WordPress Beta/RC | Wednesdays | No |
-| PHP 8.3 / 8.4 forward | Mondays | No |
+| PHP 8.4 / 8.5 / 8.6 compatibility | Mondays | No |
 | CodeQL baseline | Mondays | Alerts via code scanning |
 | Workflow security | Mondays | Same Actionlint/Zizmor checks |
 | Ruleset drift | Mondays | No; fails if live rules diverge |

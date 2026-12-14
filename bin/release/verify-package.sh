@@ -63,6 +63,13 @@ else
 	fi
 
 	if readme="$(unzip -p "${PACKAGE}" "${AA_PLUGIN_SLUG}/readme.txt" 2>/dev/null)"; then
+		plugin_php="$(sed -n 's/^ \* Requires PHP:[[:space:]]*\([^[:space:]]*\).*$/\1/p' <<<"${header}" | head -n 1)"
+		readme_php="$(sed -n 's/^Requires PHP:[[:space:]]*\([^[:space:]]*\).*$/\1/p' <<<"${readme}" | head -n 1)"
+		if [[ ! "${plugin_php}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ || "${readme_php}" != "${plugin_php}" ]]; then
+			echo "readme.txt Requires PHP ${readme_php:-(missing)} must match the plugin header's PHP version ${plugin_php:-(missing)}." >&2
+			fail=1
+		fi
+
 		stable_tag="$(aa_readme_stable_tag <(printf '%s\n' "${readme}"))"
 		if [[ "${stable_tag}" != "${expected}" ]]; then
 			echo "readme.txt Stable tag ${stable_tag:-(missing)} does not match ${expected}." >&2

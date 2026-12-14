@@ -2,7 +2,7 @@
 Contributors: theaggressivenetwork
 Requires at least: 7.0
 Tested up to: 7.1
-Requires PHP: 8.2
+Requires PHP: 8.3
 Stable tag: 2.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -10,6 +10,8 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Reusable Gutenberg blocks extracted from Aggressive Apparel.
 
 == Description ==
+
+PHP 8.5 is recommended for production. If your site runs PHP 8.2, upgrade PHP before installing this version.
 
 Aggressive Blocks registers the reusable block families that previously shipped with the Aggressive Apparel theme. The plugin is self-contained: it does not require that theme, WooCommerce, or any other Aggressive Apparel code.
 

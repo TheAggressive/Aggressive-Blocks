@@ -30,13 +30,13 @@ if (pkg.packageManager !== 'pnpm@11.21.0') {
   process.exit(1);
 }
 
-if (composer.require?.php !== '>=8.2') {
-  console.error('CI doctor: composer.json require.php must be >=8.2.');
+if (composer.require?.php !== '>=8.3') {
+  console.error('CI doctor: composer.json require.php must be >=8.3.');
   process.exit(1);
 }
 
-if (!/Requires PHP:\s*8\.2/u.test(plugin)) {
-  console.error('CI doctor: plugin header Requires PHP must be 8.2.');
+if (!/Requires PHP:\s*8\.3/u.test(plugin)) {
+  console.error('CI doctor: plugin header Requires PHP must be 8.3.');
   process.exit(1);
 }
 

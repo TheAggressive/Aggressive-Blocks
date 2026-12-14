@@ -43,7 +43,7 @@ const PLUGIN_HEADER = `<?php
  * Plugin Name:       Aggressive Blocks
  * Version:           ${FIXTURE_VERSION}
  * Requires at least: 7.0
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Text Domain:       aggressive-blocks
  * @package Aggressive_Blocks
  */
@@ -53,6 +53,7 @@ define( 'AGGRESSIVE_BLOCKS_VERSION', '${FIXTURE_VERSION}' );
 
 const README = `=== Aggressive Blocks ===
 Requires at least: 7.0
+Requires PHP: 8.3
 Stable tag: ${FIXTURE_VERSION}
 `;
 
@@ -192,5 +193,20 @@ test('rejects a package whose readme Stable tag names another release', () => {
       output,
       /readme\.txt Stable tag 1\.0\.0 does not match 9\.9\.9/u
     );
+  }
+});
+
+test('rejects a package whose readme disagrees with the PHP requirement', () => {
+  for (const requirement of ['Requires PHP: 8.2', '']) {
+    const zipPath = buildPackage(root => {
+      write(
+        root,
+        'readme.txt',
+        README.replace('Requires PHP: 8.3', requirement)
+      );
+    });
+    const { status, output } = verify(zipPath);
+    assert.equal(status, 1);
+    assert.match(output, /Requires PHP .* must match the plugin header/u);
   }
 });

@@ -133,8 +133,8 @@ check(
 );
 
 check(
-  /PHP_VERSION: '8\.2\.\d+'/u.test(betaWorkflow),
-  'wordpress-beta-compatibility.yml must provision a PHP 8.2.x runner.'
+  /PHP_VERSION: '8\.3\.\d+'/u.test(betaWorkflow),
+  'wordpress-beta-compatibility.yml must provision a PHP 8.3.x runner.'
 );
 
 check(
@@ -143,7 +143,8 @@ check(
 );
 
 check(
-  phpLane.includes('AA_CI_XDEBUG_MODE=coverage'),
+  phpLane.includes('xdebug_mode=coverage') &&
+    phpLane.includes('AA_CI_XDEBUG_MODE="${xdebug_mode}"'),
   'bin/ci/php.sh must start the parity container with Xdebug in coverage mode.'
 );
 

@@ -5,7 +5,7 @@
  * Description:       Reusable Gutenberg blocks extracted from Aggressive Apparel.
  * Version:           2.2.3
  * Requires at least: 7.0
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Author:            The Aggressive Network, LLC
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
