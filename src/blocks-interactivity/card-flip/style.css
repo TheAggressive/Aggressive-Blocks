@@ -7,6 +7,9 @@
   position: relative;
   display: grid;
   width: 100%;
+}
+
+.aa-card-flip.is-interactive {
 
   /* Reserve room for the absolutely-positioned flip control. Without this a
      card whose faces are shorter than the control (e.g. a single line of text)
@@ -24,9 +27,11 @@
 .aa-card-flip > .aa-motion-stage > .aa-motion-content {
   position: relative;
   display: grid;
-  perspective: 1200px;
   border-radius: inherit;
-  min-block-size: calc(var(--aa-icon-button-size, 2.75rem) + 1.5rem);
+}
+
+.aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content {
+  perspective: 1200px;
 }
 
 /* Flip control — always present for keyboard / touch / reduced-motion.
@@ -44,6 +49,10 @@
   box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 14%);
 }
 
+.aa-card-flip__toggle[hidden] {
+  display: none;
+}
+
 .aa-card-flip__toggle svg {
   width: 1.125rem;
   height: 1.125rem;
@@ -51,7 +60,7 @@
   transition: transform 300ms ease;
 }
 
-.aa-card-flip.is-flipped .aa-card-flip__toggle svg {
+.aa-card-flip.is-flipped > .aa-motion-stage > .aa-motion-content > .aa-card-flip__toggle svg {
   transform: rotate(180deg);
 }
 
@@ -59,13 +68,13 @@
    Touch screens have no hover to reveal it, so there it always shows. */
 @media (hover: hover) and (pointer: fine) {
 
-  .aa-card-flip--hover .aa-card-flip__toggle {
+  .aa-card-flip--hover > .aa-motion-stage > .aa-motion-content > .aa-card-flip__toggle {
     opacity: 0;
   }
 
-  .aa-card-flip--hover:hover .aa-card-flip__toggle,
-  .aa-card-flip--hover:focus-within .aa-card-flip__toggle,
-  .aa-card-flip--hover .aa-card-flip__toggle:focus-visible {
+  .aa-card-flip--hover:hover > .aa-motion-stage > .aa-motion-content > .aa-card-flip__toggle,
+  .aa-card-flip--hover:focus-within > .aa-motion-stage > .aa-motion-content > .aa-card-flip__toggle,
+  .aa-card-flip--hover > .aa-motion-stage > .aa-motion-content > .aa-card-flip__toggle:focus-visible {
     opacity: 1;
   }
 }
@@ -74,6 +83,9 @@
 .aa-card-flip__inner {
   display: grid;
   border-radius: inherit;
+}
+
+.aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner {
   transform-style: preserve-3d;
   transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -81,25 +93,28 @@
 /* Both faces occupy the same grid cell, so the card sizes to the taller face
    (content-driven height) instead of needing a fixed aspect ratio. */
 .aa-card-flip__face {
-  grid-area: 1 / 1;
   min-width: 0;
-  backface-visibility: hidden;
   border-radius: inherit;
 }
 
-.aa-card-flip__face--back {
+.aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner > .aa-card-flip__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner > .aa-card-flip__face--back {
   transform: rotateY(180deg);
 }
 
 /* Flip. Both variants follow is-flipped from the store, so the visible face
    always matches the one left out of `inert`. */
-.aa-card-flip.is-flipped .aa-card-flip__inner {
+.aa-card-flip.is-flipped > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner {
   transform: rotateY(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-  .aa-card-flip__inner {
+  .aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner {
     transition: none;
   }
 

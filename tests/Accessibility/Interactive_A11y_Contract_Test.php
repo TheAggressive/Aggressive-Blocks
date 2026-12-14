@@ -59,13 +59,11 @@ class Interactive_A11y_Contract_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Card flip renders its back face inert, so it is unreachable before hydration.
-	 *
-	 * A card nested in a face gets its own inert back; the outer front stays open.
+	 * Both faces are reachable before hydration, with no dead flip control.
 	 *
 	 * @return void
 	 */
-	public function test_card_flip_renders_back_face_inert(): void {
+	public function test_card_flip_renders_both_faces_without_a_visible_toggle(): void {
 		$card = static function ( string $front, string $back ): string {
 			return '<!-- wp:aggressive-blocks/card-flip {"flipOn":"click"} -->'
 				. '<!-- wp:aggressive-blocks/card-flip-front -->'
@@ -93,11 +91,15 @@ class Interactive_A11y_Contract_Test extends WP_UnitTestCase {
 			array(
 				array( 'front', false ),
 				array( 'front', false ),
-				array( 'back', true ),
-				array( 'back', true ),
+				array( 'back', false ),
+				array( 'back', false ),
 			),
 			$faces
 		);
+
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		$this->assertTrue( $processor->next_tag( array( 'class_name' => 'aa-card-flip__toggle' ) ) );
+		$this->assertTrue( $processor->get_attribute( 'hidden' ) );
 	}
 
 	/**

@@ -43,10 +43,7 @@ async function insertModalPage(
         });
         blocks.push(beforeBlock);
 
-        // triggerBlockId stores a real editor clientId. Test callers only need
-        // to signal that an external trigger is configured; use the inserted
-        // block's actual ID so the modal editor does not correctly clear a
-        // stale/nonexistent relationship before publish.
+        // Use the inserted block's real editor client ID when it is the trigger.
         if (modalAttrs.triggerBlockId) {
           modalAttrs.triggerBlockId = beforeBlock.clientId;
         }
@@ -466,6 +463,35 @@ test.describe('Modal — front end', () => {
     await expectModal(firstShell, false);
   });
 
+  test('reveals the built-in trigger when the linked block is missing', async ({
+    page,
+  }) => {
+    const { id, url } = await insertModalPage(page, {
+      modalId: 'e2e-missing-trigger',
+      triggerBlockId: 'deleted-trigger',
+      triggerLabel: 'View missing-trigger details',
+    });
+    pageIds.push(id);
+    await page.goto(url);
+
+    const fallback = page.getByRole('button', {
+      name: 'View missing-trigger details',
+    });
+    const dialog = page.locator('#e2e-missing-trigger');
+
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveAttribute(
+      'aria-controls',
+      'e2e-missing-trigger'
+    );
+    await fallback.focus();
+    await page.keyboard.press('Enter');
+    await expectModal(dialog, true);
+    await page.keyboard.press('Escape');
+    await expectModal(dialog, false);
+    await expect(fallback).toBeFocused();
+  });
+
   test('binds external modal-trigger class with ARIA and Space activation', async ({
     page,
   }) => {
@@ -492,7 +518,8 @@ test.describe('Modal — front end', () => {
     const shell = page.locator('.wp-block-aggressive-apparel-modal__shell');
     const builtIn = page.locator('.wp-block-aggressive-apparel-modal__trigger');
 
-    await expect(builtIn).toHaveCount(0);
+    await expect(builtIn).toHaveAttribute('hidden', /.*/);
+    await expect(builtIn).toBeHidden();
     await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(button).toHaveAttribute('aria-controls', 'e2e-ext');
     await expect(button).not.toHaveAttribute('aria-expanded');

@@ -22,6 +22,48 @@ test.describe('Block identity and keyboard regressions', () => {
     pageId = 0;
   });
 
+  test('the Modal inspector flags a deleted trigger until the link is cleared', async ({
+    page,
+  }) => {
+    await openPageEditor(page);
+    const { buttonId, rowId } = await page.evaluate(() => {
+      const { createBlock } = window.wp.blocks;
+      const { insertBlocks, selectBlock } =
+        window.wp.data.dispatch('core/block-editor');
+      const button = createBlock('core/button', {
+        text: 'Show product details',
+        className: 'modal-trigger-removed-trigger',
+      });
+      const row = createBlock('core/buttons', {}, [button]);
+      const modal = createBlock(
+        'aggressive-blocks/modal',
+        { modalId: 'removed-trigger', triggerBlockId: button.clientId },
+        [createBlock('core/paragraph', { content: 'Product details' })]
+      );
+      insertBlocks([row, modal]);
+      selectBlock(modal.clientId);
+      window.wp.data
+        .dispatch('core/edit-post')
+        .openGeneralSidebar('edit-post/block');
+      return { buttonId: button.clientId, rowId: row.clientId };
+    });
+
+    const triggerSelect = page.getByLabel('Trigger Block', { exact: true });
+    await expect(triggerSelect).toHaveValue(buttonId);
+    await page.evaluate(
+      id =>
+        window.wp.data.dispatch('core/block-editor').removeBlocks([id], false),
+      rowId
+    );
+
+    const warning = page
+      .getByRole('tabpanel', { name: 'Settings' })
+      .getByText('The linked trigger is unavailable');
+    await expect(warning).toBeVisible();
+    await triggerSelect.selectOption('');
+    await expect(warning).toBeHidden();
+  });
+
   test('duplicating a modal preserves the original trigger and creates an independent dialog', async ({
     page,
   }) => {

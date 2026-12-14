@@ -16,7 +16,7 @@ import type {
 } from '../types';
 import { blockAttrString } from '../utils/blockAttributes';
 import { Debug } from '../utils/debug';
-import { blockExists, safeUpdateTriggerClass } from '../utils/editorHelpers';
+import { safeUpdateTriggerClass } from '../utils/editorHelpers';
 import { findTriggerElements } from '../utils/findTriggerElements';
 import { generateBlockKey } from '../utils/generateBlockKey';
 import { processBlocksForTriggers } from '../utils/processBlocksForTriggers';
@@ -40,7 +40,6 @@ interface UseTriggerManagementResult {
   availableTriggers: TriggerOption[];
   safeTriggerBlockId: string;
   handleTriggerBlockChange: (selectedBlockId: string) => void;
-  clearedTriggerIDs: Set<string>;
 }
 
 /**
@@ -59,9 +58,6 @@ export const useTriggerManagement = ({
   // Component state.
   const [triggers, setTriggers] = useState<TriggerCandidate[]>([]);
   const previousTriggerBlockId = useRef<string | null>(triggerBlockId);
-
-  // Track which trigger IDs we've already processed for cleanup.
-  const clearedTriggerIDs = useRef<Set<string>>(new Set());
 
   // Create safe value (never null).
   const safeTriggerBlockId = triggerBlockId || '';
@@ -183,31 +179,6 @@ export const useTriggerManagement = ({
       });
     });
   }
-
-  // Check if the saved trigger block still exists when the component loads.
-  useEffect(() => {
-    // Skip if no trigger ID or if we've already processed this ID.
-    if (
-      !safeTriggerBlockId ||
-      clearedTriggerIDs.current.has(safeTriggerBlockId)
-    ) {
-      return;
-    }
-
-    // Check if the block exists using our utility function.
-    if (!blockExists(safeTriggerBlockId)) {
-      // Mark this ID as processed to prevent repeated handling.
-      clearedTriggerIDs.current.add(safeTriggerBlockId);
-
-      // Clear the trigger block reference since it no longer exists.
-      setAttributes({
-        triggerBlockId: '',
-      });
-
-      // Also update the ref to avoid cleanup attempts on a non-existent block.
-      previousTriggerBlockId.current = null;
-    }
-  }, [safeTriggerBlockId, setAttributes]);
 
   // Load and scan for triggers when blocks change or on initial load.
   useEffect(() => {
@@ -487,6 +458,7 @@ export const useTriggerManagement = ({
         // Clear the trigger settings.
         setAttributes({
           triggerBlockId: '',
+          triggerBlockKey: '',
         });
 
         previousTriggerBlockId.current = null;
@@ -509,6 +481,7 @@ export const useTriggerManagement = ({
       // Update the trigger in attributes.
       setAttributes({
         triggerBlockId: selectedBlockId,
+        triggerBlockKey: '',
       });
 
       // Update the class on the new trigger block.
@@ -531,6 +504,5 @@ export const useTriggerManagement = ({
     availableTriggers,
     safeTriggerBlockId,
     handleTriggerBlockChange,
-    clearedTriggerIDs: clearedTriggerIDs.current,
   };
 };

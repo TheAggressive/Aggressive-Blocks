@@ -25,11 +25,12 @@ The updater is the plugin's only outbound HTTP. `tests/Performance/Runtime_Budge
 | Request | When | Limit |
 | --- | --- | --- |
 | `api.github.com/repos/…/releases?per_page=20` | WordPress's update checks (cron twice a day, and some admin screens) | cached network-wide for 5 minutes |
+| `api.github.com/repos/…/releases/tags/vX.Y.Z` | installation when the exact ZIP's checksum is missing from the cache | one lookup per uncached checksum |
 | `raw.githubusercontent.com/…/vX.Y.Z/readme.txt` | once per newer release | cached for a day (5 minutes if unreadable) |
 | `…/aggressive-blocks-X.Y.Z.zip.sha256` | once per newer release | cached for a day |
 | `…/aggressive-blocks-X.Y.Z.zip` | when an update is installed | none |
 
-Each request goes through `wp_safe_remote_get()` with a 3-second timeout, three redirects, and a response size cap. A failed lookup, including a GitHub outage or a rate limit, is cached for the same 5-minute window, and the last good release keeps being offered. A visitor's page request never triggers a call.
+Each request goes through `wp_safe_remote_get()` with a 3-second timeout, three redirects, and a response size cap. After a failed release list lookup, the updater waits five minutes before retrying and can reuse the last confirmed release for up to 24 hours from its last successful lookup. A successful list with no eligible release clears the previous result. A visitor's page request never triggers a call.
 
 ## When it is off
 
@@ -48,9 +49,10 @@ The `aggressive_blocks_enable_updates` filter has the last word. It receives the
   - withholding a release that has no checksum;
   - stable selection, with drafts, prereleases and malformed tags ignored;
   - rejected URLs;
-  - failure back-off with a fallback to the last good release;
+  - failure back-off, expiry of the last confirmed release, and withdrawal after a successful empty release list
   - leaving other `github.com` plugins alone;
   - verifying good, tampered, and cache-supplied packages;
+  - verifying a previously offered package after a newer release appears
   - escaped release notes and cache clearing.
 * `tests/Integration/Updater_Guard_Test.php` checks the enablement policy for every combination of signals. It also checks that a checkout registers no hooks, and that the header declares the `Update URI`.
 * `bin/ci/update-smoke.sh` runs in CI after every release (the `update-smoke` job), against the real GitHub release. It installs the released code as version 0.0.1 on a clean site and requires three outcomes:

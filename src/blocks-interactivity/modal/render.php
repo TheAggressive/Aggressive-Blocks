@@ -106,6 +106,7 @@ $show_builtin_trigger = ! $open_on_load
 	&& empty( $trigger_block_id )
 	&& ! $exit_intent_trigger
 	&& ! $scroll_depth_trigger;
+$has_external_trigger = '' !== $trigger_block_id;
 $dialog_max_width     = $sanitize_css_value( $attributes['dialogMaxWidth'] ?? '' );
 
 // ── Close button attributes ───────────────────────────────────────────────────
@@ -447,13 +448,17 @@ wp_interactivity_state(
 	?>
 >
 
-	<?php if ( $show_builtin_trigger ) : ?>
+	<?php if ( $show_builtin_trigger || $has_external_trigger ) : ?>
 	<button
 		class="<?php echo esc_attr( $trigger_classes ); ?>"
 		type="button"
 		data-wp-on--click="actions.openModal"
 		aria-controls="<?php echo esc_attr( $unique_id ); ?>"
 		aria-haspopup="dialog"
+		<?php if ( $has_external_trigger ) : ?>
+		data-modal-fallback
+		hidden
+		<?php endif; ?>
 		<?php echo aggressive_blocks_trusted_html( $trigger_style ); ?>
 	>
 		<?php echo esc_html( $trigger_label ); ?>

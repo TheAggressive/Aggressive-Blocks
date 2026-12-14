@@ -83,6 +83,10 @@ html:has(.wp-block-aggressive-apparel-modal__dialog:modal) {
 		box-shadow: var(--aa-focus-ring, 0 0 0 2px Canvas, 0 0 0 4px currentcolor);
 	}
 
+	&[hidden] {
+		display: none;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		transition: none;
 	}

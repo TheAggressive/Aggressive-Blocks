@@ -2,20 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Aggressive Blocks 2.2.1\n"
+"Project-Id-Version: Aggressive Blocks\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-blocks\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T09:58:53+00:00\n"
+"POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: WP-CLI\n"
 "X-Domain: aggressive-blocks\n"
 
 #. Plugin Name of the plugin
 #: aggressive-blocks.php
+#: includes/Blocks/class-patterns.php:54
 #: includes/Core/class-block-categories.php:53
 msgid "Aggressive Blocks"
 msgstr ""
@@ -50,6 +51,58 @@ msgstr ""
 
 #: includes/Blocks/class-icon-block.php:395
 msgid "Icon not found."
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:24
+msgid "Product Story"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:25
+msgid "Pair a product photo with a heading and product story."
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:30
+msgid "Announcement Ticker"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:31
+msgid "Scroll short announcements with a pause control."
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:36
+msgid "Product Details Modal"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:37
+msgid "Add a button that opens a dialog with product details."
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:87
+msgid "Designed for everyday use"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:88
+msgid "Describe what your product does, who it is for, and what makes it different."
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:110
+msgid "Meet the new collection"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:111
+msgid "Explore the details behind each design"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:133
+msgid "View product details"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:134
+msgid "Product details"
+msgstr ""
+
+#: includes/Blocks/class-patterns.php:135
+msgid "Add the specifications, care instructions, or sizing information customers need."
 msgstr ""
 
 #: includes/helpers.php:98
@@ -266,7 +319,7 @@ msgstr ""
 msgid "No release notes were published."
 msgstr ""
 
-#: src/blocks-interactivity/card-flip/render.php:90
+#: src/blocks-interactivity/card-flip/render.php:71
 msgid "Flip card"
 msgstr ""
 
@@ -336,11 +389,11 @@ msgstr ""
 msgid "Open Modal"
 msgstr ""
 
-#: src/blocks-interactivity/modal/render.php:249
+#: src/blocks-interactivity/modal/render.php:250
 msgid "Dialog"
 msgstr ""
 
-#: src/blocks-interactivity/modal/render.php:325
+#: src/blocks-interactivity/modal/render.php:326
 #: build/blocks-interactivity/modal/index.js:1
 msgid "Close modal"
 msgstr ""
@@ -2038,7 +2091,15 @@ msgid "Trigger Block"
 msgstr ""
 
 #: build/blocks-interactivity/modal/index.js:1
+msgid "Linked block unavailable"
+msgstr ""
+
+#: build/blocks-interactivity/modal/index.js:1
 msgid "Select a block to trigger this modal"
+msgstr ""
+
+#: build/blocks-interactivity/modal/index.js:1
+msgid "The linked trigger is unavailable in this editor. The modal uses its built-in button if there is no linked trigger on the published page."
 msgstr ""
 
 #: build/blocks-interactivity/modal/index.js:1
