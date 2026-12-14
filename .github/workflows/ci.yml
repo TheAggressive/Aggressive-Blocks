@@ -125,7 +125,7 @@ jobs:
           cache: pnpm
 
       - name: Install gettext for PO validator tests
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gettext
+        run: bash bin/ci/with-ubuntu-apt.sh bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gettext'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -282,7 +282,7 @@ jobs:
           path: build/
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Run end-to-end tests
         env:
@@ -390,7 +390,7 @@ jobs:
           path: ./
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Run canonical artifact acceptance lane
         env:
@@ -475,7 +475,7 @@ jobs:
           path: ./
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Run canonical WordPress floor lane
         env:
@@ -559,7 +559,7 @@ jobs:
           path: ./
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Run canonical visual regression lane
         env:
