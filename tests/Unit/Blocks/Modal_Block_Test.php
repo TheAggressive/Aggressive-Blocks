@@ -241,7 +241,6 @@ class Modal_Block_Test extends WP_UnitTestCase {
 				array( 'openOnLoad' => true ),
 				array( 'exitIntentTrigger' => true ),
 				array( 'scrollDepthTrigger' => true ),
-				array( 'triggerBlockId' => 'some-client-id' ),
 			) as $attrs
 		) {
 			$html = $this->render_modal( $attrs );
@@ -256,6 +255,21 @@ class Modal_Block_Test extends WP_UnitTestCase {
 				'Triggerless wrapper should collapse for ' . wp_json_encode( $attrs )
 			);
 		}
+	}
+
+	/**
+	 * A linked modal includes a hidden button for frontend fallback.
+	 *
+	 * @return void
+	 */
+	public function test_external_trigger_has_a_hidden_fallback(): void {
+		$html      = $this->render_modal( array( 'triggerBlockId' => 'some-client-id' ) );
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		$this->assertStringContainsString( 'is-triggerless', $html );
+		$this->assertTrue( $processor->next_tag( array( 'class_name' => 'wp-block-aggressive-apparel-modal__trigger' ) ) );
+		$this->assertTrue( $processor->get_attribute( 'hidden' ) );
+		$this->assertTrue( $processor->get_attribute( 'data-modal-fallback' ) );
 	}
 
 	/**

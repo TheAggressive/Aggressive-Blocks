@@ -2,6 +2,8 @@
 
 Reusable Gutenberg blocks extracted from the Aggressive Apparel WordPress theme.
 
+Open **Patterns → Aggressive Blocks** in the block inserter to add Product Story, Announcement Ticker, or Product Details Modal.
+
 The plugin is developed and tested against WordPress VIP Coding Standards. It is **not** WordPress VIP certified unless Automattic has issued that approval.
 
 ## Requirements

@@ -68,6 +68,10 @@ export function ModalInspector({
     overlayColor = '',
   } = attributes;
 
+  const missingTrigger =
+    !!safeTriggerBlockId &&
+    !availableTriggers.some(option => option.value === safeTriggerBlockId);
+
   return (
     <InspectorControls>
       <PanelBody
@@ -237,25 +241,48 @@ export function ModalInspector({
         <SelectControl<string>
           label={__('Trigger Block', 'aggressive-blocks')}
           value={safeTriggerBlockId}
-          options={availableTriggers}
+          options={
+            missingTrigger
+              ? [
+                  ...availableTriggers,
+                  {
+                    label: __('Linked block unavailable', 'aggressive-blocks'),
+                    value: safeTriggerBlockId,
+                    disabled: true,
+                  },
+                ]
+              : availableTriggers
+          }
           onChange={handleTriggerBlockChange}
           help={__('Select a block to trigger this modal', 'aggressive-blocks')}
           __next40pxDefaultSize
           __nextHasNoMarginBottom
         />
 
-        {/* Show highlight status */}
-        {isHighlightActive && safeTriggerBlockId && isSelected && (
-          <Notice status='info' isDismissible={false}>
+        {missingTrigger && (
+          <Notice status='warning' isDismissible={false}>
             {__(
-              'Trigger block is highlighted in the editor',
+              'The linked trigger is unavailable in this editor. The modal uses its built-in button if there is no linked trigger on the published page.',
               'aggressive-blocks'
             )}
           </Notice>
         )}
 
+        {/* Show highlight status */}
+        {isHighlightActive &&
+          safeTriggerBlockId &&
+          !missingTrigger &&
+          isSelected && (
+            <Notice status='info' isDismissible={false}>
+              {__(
+                'Trigger block is highlighted in the editor',
+                'aggressive-blocks'
+              )}
+            </Notice>
+          )}
+
         {/* Show message when not selected */}
-        {safeTriggerBlockId && !isSelected && (
+        {safeTriggerBlockId && !missingTrigger && !isSelected && (
           <Notice status='warning' isDismissible={false}>
             {__(
               'Select this modal to highlight the trigger block',
@@ -265,7 +292,7 @@ export function ModalInspector({
         )}
 
         {/* Refresh highlight button */}
-        {safeTriggerBlockId && (
+        {safeTriggerBlockId && !missingTrigger && (
           <Tooltip
             text={
               !isSelected
@@ -290,7 +317,7 @@ export function ModalInspector({
         )}
 
         {/* Trigger label (only if no block selected) */}
-        {!safeTriggerBlockId && (
+        {(!safeTriggerBlockId || missingTrigger) && (
           <InputControl
             label={__('Trigger Button Label', 'aggressive-blocks')}
             value={triggerLabel}

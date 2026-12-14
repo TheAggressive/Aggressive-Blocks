@@ -544,7 +544,7 @@ const { state } = store<ModalStore>('aggressive-blocks/modal', {
         ':scope > dialog.wp-block-aggressive-apparel-modal__dialog'
       );
       const modal = state.modals[id];
-      if (!dialog || dialog.id !== id || !modal) return;
+      if (!ref || !dialog || dialog.id !== id || !modal) return;
 
       const existing = mountedModals.get(id);
       if (existing?.dialog === dialog) return;
@@ -571,8 +571,21 @@ const { state } = store<ModalStore>('aggressive-blocks/modal', {
       };
       mountedModals.set(id, { dialog, cleanup });
 
+      const triggers = getExternalTriggers(id).filter(
+        trigger => !dialog.contains(trigger) && !trigger.matches(':disabled')
+      );
+      const fallback = ref.querySelector<HTMLButtonElement>(
+        ':scope > button[data-modal-fallback]'
+      );
+      if (fallback) {
+        const useFallback = triggers.length === 0;
+        fallback.hidden = !useFallback;
+        ref.classList.toggle('is-triggerless', !useFallback);
+        ref.classList.toggle('has-built-in-trigger', useFallback);
+      }
+
       bindDialogDismiss(dialog, signal);
-      for (const trigger of getExternalTriggers(id)) {
+      for (const trigger of triggers) {
         bindExternalTrigger(trigger, id, state.modals, signal);
       }
       if (

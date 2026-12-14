@@ -204,6 +204,53 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A successful empty list withdraws the cached release immediately.
+	 *
+	 * @return void
+	 */
+	public function test_empty_release_list_clears_the_previous_offer(): void {
+		set_site_transient(
+			Release_Repository::CACHE_KEY,
+			array(
+				'release'    => $this->release( '2.4.0' ),
+				'checked_at' => time() - HOUR_IN_SECONDS,
+			),
+			DAY_IN_SECONDS
+		);
+		$this->mock_github( array() );
+
+		$this->assertFalse( $this->releases->latest() );
+		$this->assertFalse( $this->updates->update( false, $this->installed( '2.3.0' ), $this->plugin_file() ) );
+		$this->assertCount( 1, $this->requests );
+	}
+
+	/**
+	 * Retry backoff can outlive the release's fallback window.
+	 *
+	 * @return void
+	 */
+	public function test_retries_do_not_extend_the_release_fallback_window(): void {
+		set_site_transient(
+			Release_Repository::CACHE_KEY,
+			array(
+				'release'      => $this->release( '2.4.0' ),
+				'checked_at'   => time() - HOUR_IN_SECONDS,
+				'confirmed_at' => time() - DAY_IN_SECONDS + ( 2 * MINUTE_IN_SECONDS ),
+			),
+			DAY_IN_SECONDS
+		);
+		$this->mock_http( fn( string $url ) => self::response( '{}' ) );
+		$this->assertIsArray( $this->releases->latest(), 'An invalid response keeps the last confirmed release within the fallback window.' );
+
+		$cached = get_site_transient( Release_Repository::CACHE_KEY );
+		$this->assertLessThan( time() - HOUR_IN_SECONDS, $cached['confirmed_at'] );
+		$cached['confirmed_at'] -= 3 * MINUTE_IN_SECONDS;
+		set_site_transient( Release_Repository::CACHE_KEY, $cached, DAY_IN_SECONDS );
+
+		$this->assertFalse( $this->releases->latest(), 'An expired release is dropped even during retry backoff.' );
+	}
+
+	/**
 	 * Only the exact asset of this repository, for its own tag, is trusted.
 	 *
 	 * @dataProvider untrusted_package_urls
@@ -253,6 +300,41 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 		$this->assertIsString( $result );
 		$this->assertSame( $zip, file_get_contents( $result ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a local temp file.
 		wp_delete_file( $result );
+	}
+
+	/**
+	 * An existing offer stays verifiable when a newer release is published.
+	 *
+	 * @return void
+	 */
+	public function test_verifies_the_offered_package_after_a_newer_release_appears(): void {
+		$old = $this->release( '2.4.0' );
+		$new = $this->release( '2.5.0' );
+		$zip = 'previous release bytes';
+		$this->mock_github( array( $old ), hash( 'sha256', $zip ), $zip );
+
+		$offer = $this->updates->update( false, $this->installed( '2.3.0' ), $this->plugin_file() );
+		$this->assertSame( '2.4.0', $offer['version'] );
+
+		$this->releases->flush();
+		$this->packages->flush();
+		remove_all_filters( 'pre_http_request' );
+		$this->mock_github( array( $new, $old ), hash( 'sha256', $zip ), $zip );
+		$this->assertSame( $new, $this->releases->latest() );
+		$this->requests = array();
+
+		$result = $this->packages->verify_download( false, $offer['package'] );
+
+		$this->assertIsString( $result );
+		wp_delete_file( $result );
+		$this->assertSame(
+			array(
+				'https://api.github.com/repos/TheAggressive/Aggressive-Blocks/releases/tags/v2.4.0',
+				$offer['package'] . '.sha256',
+				$offer['package'],
+			),
+			$this->requests
+		);
 	}
 
 	/**
@@ -443,7 +525,16 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 			function ( string $url, array $args ) use ( $releases, $checksum, $zip ) {
 				$this->requests[] = $url;
 
-				if ( str_starts_with( $url, 'https://api.github.com/repos/TheAggressive/Aggressive-Blocks/releases' ) ) {
+				$api = 'https://api.github.com/repos/TheAggressive/Aggressive-Blocks/releases';
+				if ( str_starts_with( $url, $api . '/tags/' ) ) {
+					foreach ( $releases as $release ) {
+						if ( $url === $api . '/tags/' . $release['tag_name'] ) {
+							return self::response( (string) wp_json_encode( $release ) );
+						}
+					}
+					return new \WP_Error( 'release_not_found', $url );
+				}
+				if ( $url === $api . '?per_page=20' ) {
 					return self::response( (string) wp_json_encode( $releases ) );
 				}
 				if ( 1 === preg_match( '#^https://raw\.githubusercontent\.com/TheAggressive/Aggressive-Blocks/v[\d.]+/readme\.txt$#', $url ) ) {

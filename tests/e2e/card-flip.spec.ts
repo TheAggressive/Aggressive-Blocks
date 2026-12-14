@@ -54,6 +54,28 @@ test.describe('Card Flip — front end', () => {
     pageId = 0;
   });
 
+  test('keeps both faces available when its script fails to load', async ({
+    page,
+  }) => {
+    await page.route('**/card-flip/view.js*', route => route.abort());
+    pageId = await publishCard(page, 'click');
+    const { card, front, back, toggle } = cardParts(page);
+    const link = back.getByRole('link', { name: 'BACK LINK' });
+
+    await expect(card).not.toHaveClass(/is-interactive/);
+    await expect(front).toBeVisible();
+    await expect(link).toBeVisible();
+    await expect(toggle).toBeHidden();
+
+    const frontBox = await front.boundingBox();
+    const backBox = await back.boundingBox();
+    expect(frontBox).not.toBeNull();
+    expect(backBox).not.toBeNull();
+    expect(backBox!.y).toBeGreaterThanOrEqual(frontBox!.y + frontBox!.height);
+    await link.focus();
+    await expect(link).toBeFocused();
+  });
+
   test(
     'flips on click with correct inert + aria-pressed a11y',
     { tag: '@webkit' },
@@ -69,6 +91,7 @@ test.describe('Card Flip — front end', () => {
       // Flip.
       await toggle.click();
       await expect(card).toHaveClass(/is-flipped/);
+      await expect(card).toHaveClass(/is-interactive/);
       await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       await expect(back).not.toHaveAttribute('inert', /.*/);
       await expect(front).toHaveAttribute('inert', /.*/);
