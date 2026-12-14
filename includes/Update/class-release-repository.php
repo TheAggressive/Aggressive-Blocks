@@ -16,7 +16,7 @@ namespace Aggressive_Blocks\Update;
  * Release metadata is cached network-wide. A failed lookup is cached too, for
  * the same short window, so a GitHub outage or rate limit costs one request
  * per window instead of one per update check. On failure the last good
- * release is still returned.
+ * release can be reused for up to a day from its last successful lookup.
  */
 final class Release_Repository {
 
@@ -69,17 +69,68 @@ final class Release_Repository {
 	 * @return array<string, mixed>|false
 	 */
 	public function latest(): array|false {
-		$cached  = get_site_transient( self::CACHE_KEY );
-		$release = is_array( $cached ) && isset( $cached['release'] ) && is_array( $cached['release'] )
+		$cached       = get_site_transient( self::CACHE_KEY );
+		$cached       = is_array( $cached ) ? $cached : array();
+		$now          = time();
+		$checked_at   = (int) ( $cached['checked_at'] ?? 0 );
+		$confirmed_at = (int) ( $cached['confirmed_at'] ?? $checked_at );
+		$release      = is_array( $cached['release'] ?? null ) && $now - $confirmed_at < self::KEEP_SECONDS
 			? $cached['release']
 			: null;
 
-		if ( is_array( $cached ) && isset( $cached['checked_at'] ) && ( time() - (int) $cached['checked_at'] ) < self::FRESH_SECONDS ) {
+		if ( $now - $checked_at < self::FRESH_SECONDS ) {
 			return $release ?? false;
 		}
 
+		$releases = $this->release_metadata( '?per_page=20', '[' );
+		if ( null !== $releases ) {
+			$release      = $this->select_stable( $releases );
+			$confirmed_at = $now;
+		}
+
+		set_site_transient(
+			self::CACHE_KEY,
+			array(
+				'release'      => $release,
+				'checked_at'   => $now,
+				'confirmed_at' => $confirmed_at,
+			),
+			self::KEEP_SECONDS
+		);
+
+		return $release ?? false;
+	}
+
+	/**
+	 * Look up the stable release that published a specific package.
+	 *
+	 * @param string $package Package URL.
+	 * @return array<string, mixed>|null
+	 */
+	public function for_package( string $package ): ?array {
+		$version = $this->release_url_version( $package, '.zip' );
+		if ( null === $version ) {
+			return null;
+		}
+
+		$release = $this->release_metadata( '/tags/v' . $version, '{' );
+		if ( null === $release || ! empty( $release['draft'] ) || ! empty( $release['prerelease'] ) || $package !== $this->package_url( $release ) ) {
+			return null;
+		}
+
+		return $release;
+	}
+
+	/**
+	 * Fetch JSON from the releases API and check the expected root type.
+	 *
+	 * @param string $path         Suffix of the releases endpoint.
+	 * @param string $root_token   '[' for a release list, '{' for a single release.
+	 * @return array<mixed>|null
+	 */
+	private function release_metadata( string $path, string $root_token ): ?array {
 		$response = $this->http->get(
-			'https://api.github.com/repos/' . self::OWNER . '/' . self::REPOSITORY . '/releases?per_page=20',
+			'https://api.github.com/repos/' . self::OWNER . '/' . self::REPOSITORY . '/releases' . $path,
 			MB_IN_BYTES,
 			array(
 				'Accept'               => 'application/vnd.github+json',
@@ -87,23 +138,13 @@ final class Release_Repository {
 			)
 		);
 
-		$decoded = null;
-		if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
-			$decoded = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return null;
 		}
 
-		$fresh = is_array( $decoded ) ? $this->select_stable( $decoded ) : null;
-
-		set_site_transient(
-			self::CACHE_KEY,
-			array(
-				'release'    => $fresh ?? $release,
-				'checked_at' => time(),
-			),
-			self::KEEP_SECONDS
-		);
-
-		return $fresh ?? $release ?? false;
+		$body    = wp_remote_retrieve_body( $response );
+		$decoded = json_decode( $body, true );
+		return is_array( $decoded ) && str_starts_with( ltrim( $body ), $root_token ) ? $decoded : null;
 	}
 
 	/**
@@ -130,7 +171,7 @@ final class Release_Repository {
 	public function package_url( array $release ): string|false {
 		$version = $this->version( $release );
 
-		return null === $version ? false : $this->asset_url( $release, self::ASSET_PREFIX . $version . '.zip' );
+		return null === $version ? false : $this->asset_url( $release, $version, '.zip' );
 	}
 
 	/**
@@ -142,7 +183,7 @@ final class Release_Repository {
 	public function checksum_url( array $release ): string|false {
 		$version = $this->version( $release );
 
-		return null === $version ? false : $this->asset_url( $release, self::ASSET_PREFIX . $version . '.zip.sha256' );
+		return null === $version ? false : $this->asset_url( $release, $version, '.zip.sha256' );
 	}
 
 	/**
@@ -152,7 +193,7 @@ final class Release_Repository {
 	 * @return bool
 	 */
 	public function is_allowed_package_url( string $url ): bool {
-		return $this->is_allowed_release_url( $url, '.zip' );
+		return null !== $this->release_url_version( $url, '.zip' );
 	}
 
 	/**
@@ -252,24 +293,25 @@ final class Release_Repository {
 	 * Find an asset by exact name, and return its URL only if it is trusted.
 	 *
 	 * @param array<string, mixed> $release GitHub release.
-	 * @param string               $name    Expected file name.
+	 * @param string               $version Release version.
+	 * @param string               $suffix  Expected suffix.
 	 * @return string|false
 	 */
-	private function asset_url( array $release, string $name ): string|false {
+	private function asset_url( array $release, string $version, string $suffix ): string|false {
 		$assets = $release['assets'] ?? null;
 		if ( ! is_array( $assets ) ) {
 			return false;
 		}
 
+		$name = self::ASSET_PREFIX . $version . $suffix;
 		foreach ( $assets as $asset ) {
 			if ( ! is_array( $asset ) || ( $asset['name'] ?? null ) !== $name ) {
 				continue;
 			}
 
-			$url    = $asset['browser_download_url'] ?? null;
-			$suffix = str_ends_with( $name, '.sha256' ) ? '.zip.sha256' : '.zip';
+			$url = $asset['browser_download_url'] ?? null;
 
-			return is_string( $url ) && $this->is_allowed_release_url( $url, $suffix ) ? $url : false;
+			return is_string( $url ) && $version === $this->release_url_version( $url, $suffix ) ? $url : false;
 		}
 
 		return false;
@@ -284,12 +326,12 @@ final class Release_Repository {
 	 *
 	 * @param string $url    Candidate URL.
 	 * @param string $suffix Required file suffix.
-	 * @return bool
+	 * @return string|null Version encoded in the validated URL.
 	 */
-	private function is_allowed_release_url( string $url, string $suffix ): bool {
+	private function release_url_version( string $url, string $suffix ): ?string {
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) ) {
-			return false;
+			return null;
 		}
 
 		if (
@@ -301,19 +343,19 @@ final class Release_Repository {
 			|| isset( $parts['query'] )
 			|| isset( $parts['fragment'] )
 		) {
-			return false;
+			return null;
 		}
 
 		$path = rawurldecode( (string) ( $parts['path'] ?? '' ) );
 		if ( array_intersect( array( '.', '..' ), explode( '/', $path ) ) ) {
-			return false;
+			return null;
 		}
 
 		$pattern = '#^/' . preg_quote( self::OWNER, '#' ) . '/' . preg_quote( self::REPOSITORY, '#' ) . '/releases/download/v(\d+\.\d+\.\d+)/([^/]+)$#';
 		if ( 1 !== preg_match( $pattern, $path, $matches ) ) {
-			return false;
+			return null;
 		}
 
-		return hash_equals( self::ASSET_PREFIX . $matches[1] . $suffix, $matches[2] );
+		return hash_equals( self::ASSET_PREFIX . $matches[1] . $suffix, $matches[2] ) ? $matches[1] : null;
 	}
 }

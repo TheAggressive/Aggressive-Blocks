@@ -16,6 +16,7 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 
 interface CardFlipContext {
   isFlipped: boolean;
+  isInteractive: boolean;
 }
 
 /**
@@ -94,14 +95,17 @@ store('aggressive-blocks/card-flip', {
   callbacks: {
     init(): (() => void) | void {
       const { ref } = getElement();
-      if (ref) return mountMotionStage(ref);
+      if (!ref) return;
+
+      getContext<CardFlipContext>().isInteractive = true;
+      return mountMotionStage(ref);
     },
     // Runs on hydration and whenever isFlipped changes.
     syncFaces(): void {
-      const ctx = getContext<CardFlipContext>();
+      const { isFlipped, isInteractive } = getContext<CardFlipContext>();
       const { ref } = getElement();
-      if (ref) {
-        applyFaceInert(ref, ctx.isFlipped);
+      if (ref && isInteractive) {
+        applyFaceInert(ref, isFlipped);
       }
     },
   },

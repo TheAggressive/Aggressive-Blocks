@@ -62,7 +62,7 @@ final class Package_Verifier {
 			return strtolower( $cached['checksum'] );
 		}
 
-		$release = $release ?? $this->releases->latest();
+		$release = $release ?? $this->releases->for_package( $package );
 		if ( ! is_array( $release ) || $package !== $this->releases->package_url( $release ) ) {
 			return false;
 		}

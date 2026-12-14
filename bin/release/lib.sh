@@ -27,6 +27,7 @@ AA_PACKAGE_REQUIRED=(
 	'includes/Blocks/class-copyright.php'
 	'includes/Blocks/class-icon-block.php'
 	'includes/Blocks/class-parallax-attributes.php'
+	'includes/Blocks/class-patterns.php'
 	'includes/Migration/class-block-renamer.php'
 	'includes/Migration/class-cli.php'
 	'build/blocks-manifest.php'

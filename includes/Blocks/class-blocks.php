@@ -64,6 +64,8 @@ class Blocks {
 
 				self::register_blocks_from_directories( self::get_block_directories( $full_build_dir ) );
 			}
+
+			Patterns::register();
 		} catch ( \Throwable $e ) {
 			self::debug_log(
 				'Blocks registration error.',
