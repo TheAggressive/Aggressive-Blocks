@@ -17,7 +17,7 @@ WP_CLI_INSTALL_PATH="${WP_CLI_PATH}" \
 if ! command -v msgfmt > /dev/null 2>&1; then
 	if command -v apt-get > /dev/null 2>&1 && sudo -n true > /dev/null 2>&1; then
 		echo "msgfmt not found — installing gettext for catalog validation."
-		if ! { sudo -n apt-get update -qq && sudo -n apt-get install -y -qq gettext; }; then
+		if ! bash "${SCRIPT_DIR}/with-ubuntu-apt.sh" bash -c 'sudo -n apt-get update -qq && sudo -n apt-get install -y -qq gettext'; then
 			echo "Warning: installing gettext failed." >&2
 		fi
 	else

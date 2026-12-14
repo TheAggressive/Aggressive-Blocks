@@ -1,8 +1,8 @@
 diff --git a/lib/runtime/docker/docker-config.js b/lib/runtime/docker/docker-config.js
-index 7983189bb1e678452a2b9802c4d78159ab7dfb60..3e4d252e62101c603aba7c485a2f46370ba80505 100644
+index c7859fb04d42359d85abc0d20515615165bf37d7..9c8aee8e109c8f856e4b0c6cbf7a6f002c41edd8 100644
 --- a/lib/runtime/docker/docker-config.js
 +++ b/lib/runtime/docker/docker-config.js
-@@ -262,6 +262,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+@@ -264,6 +264,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
  	}
  
  	let xdebugVersion = 'xdebug';
@@ -10,7 +10,7 @@ index 7983189bb1e678452a2b9802c4d78159ab7dfb60..3e4d252e62101c603aba7c485a2f4637
  
  	if ( phpVersion ) {
  		const versionTokens = phpVersion.split( '.' );
-@@ -282,6 +283,16 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+@@ -284,6 +285,16 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
  			);
  		}
  
@@ -27,7 +27,7 @@ index 7983189bb1e678452a2b9802c4d78159ab7dfb60..3e4d252e62101c603aba7c485a2f4637
  		// For now, we support PHP 7 by installing the final version of Xdebug to
  		// support PHP 7 when the environment uses that version. By default, use the
  		// latest version.
-@@ -291,7 +302,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
+@@ -293,7 +304,7 @@ function getXdebugConfig( xdebugMode = 'off', phpVersion ) {
  	}
  
  	return `

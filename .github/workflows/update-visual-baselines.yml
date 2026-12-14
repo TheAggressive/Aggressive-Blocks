@@ -74,7 +74,7 @@ jobs:
           pnpm ci:package
 
       - name: Install Playwright browser
-        run: pnpm test:e2e:install
+        run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
       - name: Regenerate screenshots
         env:
