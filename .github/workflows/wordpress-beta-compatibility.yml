@@ -20,7 +20,7 @@ concurrency:
 
 env:
   NODE_VERSION: '24.18.0'
-  PHP_VERSION: '8.2.32'
+  PHP_VERSION: '8.3.36'
 
 jobs:
   e2e:

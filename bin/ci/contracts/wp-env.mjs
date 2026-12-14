@@ -24,8 +24,8 @@ check(
 );
 
 check(
-  wpEnv.phpVersion === '8.2',
-  `bin/ci/.wp-env.json must pin PHP 8.2 (found "${wpEnv.phpVersion}").`
+  wpEnv.phpVersion === '8.3',
+  `bin/ci/.wp-env.json must pin PHP 8.3 (found "${wpEnv.phpVersion}").`
 );
 
 check(

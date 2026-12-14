@@ -435,7 +435,7 @@ jobs:
           --health-retries=20
 
     env:
-      PHP_VERSION: '8.2.32'
+      PHP_VERSION: '8.3.36'
       AB_WP_DB_HOST: 127.0.0.1:3306
       AB_WP_DB_USER: root
       AB_WP_DB_PASSWORD: root
@@ -519,7 +519,7 @@ jobs:
           --health-retries=20
 
     env:
-      PHP_VERSION: '8.2.32'
+      PHP_VERSION: '8.3.36'
       AB_WP_DB_HOST: 127.0.0.1:3306
       AB_WP_DB_USER: root
       AB_WP_DB_PASSWORD: root
@@ -742,7 +742,7 @@ jobs:
           --health-retries=20
 
     env:
-      PHP_VERSION: '8.2.32'
+      PHP_VERSION: '8.3.36'
       AB_WP_DB_HOST: 127.0.0.1:3306
       AB_WP_DB_USER: root
       AB_WP_DB_PASSWORD: root

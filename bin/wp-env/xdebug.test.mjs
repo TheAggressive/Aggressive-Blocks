@@ -20,7 +20,7 @@ const { wordpressDockerFileContents, cliDockerFileContents } = require(
 
 after(cleanup);
 
-function dockerfiles({ phpVersion = '8.2', xdebug = 'coverage' } = {}) {
+function dockerfiles({ phpVersion = '8.3', xdebug = 'coverage' } = {}) {
   const config = {
     xdebug,
     spx: 'off',
@@ -37,11 +37,11 @@ function dockerfiles({ phpVersion = '8.2', xdebug = 'coverage' } = {}) {
 function installation() {
   const [dockerfile] = dockerfiles();
   const command = dockerfile.match(/RUN (set -eu;[\s\S]*?)\nRUN /u)?.[1];
-  assert.ok(command, 'PHP 8.2 must use the verified offline installer');
+  assert.ok(command, 'PHP 8.3 must use the verified offline installer');
   return command;
 }
 
-test('all four PHP 8.2 containers install pinned Xdebug without REST metadata', () => {
+test('all four PHP 8.3 containers install pinned Xdebug without REST metadata', () => {
   for (const dockerfile of dockerfiles()) {
     assert.match(
       dockerfile,

@@ -6,12 +6,12 @@
 
 	<arg name="colors"/>
 	<arg value="p"/>
-	<config name="testVersion" value="8.2-"/>
+	<config name="testVersion" value="8.3-"/>
 	<!--
 		PHPCompatibility 9.x conflicts with current WPCS 3 / PHPCS 3.13
 		sniff registration (same constraint as Aggressive Apparel). The
-		8.2 floor is still enforced by composer.json, phpstan.neon
-		phpVersion, the plugin header, and the PHP 8.2 wp-env lane.
+		8.3 floor is still enforced by composer.json, phpstan.neon
+		phpVersion, the plugin header, and the PHP 8.3 wp-env lane.
 	-->
 
 	<rule ref="WordPress"/>
