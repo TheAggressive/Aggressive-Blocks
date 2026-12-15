@@ -36,15 +36,15 @@ On production-code changes the pipeline runs these lanes:
 3. i18n lane (`pnpm ci:i18n`): builds first, because script strings are extracted from `build/` so `make-json` catalogs match the enqueued files
 4. Canonical production build (`pnpm ci:build`), then the frontend asset budgets
 5. PHP lane (`pnpm ci:php`) against the same build artifact
-6. Playwright E2E against WordPress + this plugin + Twenty Twenty-Five
+6. Checkout browser smoke against WordPress + this plugin + Twenty Twenty-Five (editor, asset loading, and independent-site setup)
 7. Allowlist ZIP (`pnpm ci:package`)
-8. Artifact acceptance: install that ZIP and re-run E2E (`pnpm ci:artifact`)
+8. Artifact acceptance: install that ZIP and run the complete browser suite (`pnpm ci:artifact`)
 9. WordPress floor: install that ZIP on the declared minimum WordPress and PHP (`pnpm ci:floor`)
 10. Visual regression: screenshot canonical block states from that ZIP (`pnpm ci:visual`)
 
-Lanes wait only for the inputs they use. After classification, the frontend, i18n and build lanes start together. Once the build is uploaded, PHP, E2E and packaging start together, and artifact acceptance, the WordPress floor and visual regression follow packaging. Nothing is dropped by running in parallel: the summary job and the release job each require every lane to pass.
+Lanes wait only for the inputs they use. After classification, the frontend, i18n and build lanes start together. Once the build is uploaded, PHP, checkout smoke and packaging start together, and artifact acceptance, the WordPress floor and visual regression follow packaging. Nothing is dropped by running in parallel: the summary job and the release job each require every lane to pass.
 
-The two browser lanes are split into two parallel shards (`AA_E2E_SHARD=1/2`, `2/2`). Each shard starts its own WordPress and runs one worker, so tests never share site state. Playwright keeps each spec file in one shard. Run locally without `AA_E2E_SHARD`, a lane runs the whole suite.
+Artifact acceptance runs in two parallel shards (`AA_E2E_SHARD=1/2`, `2/2`). Each shard starts its own WordPress and runs one worker. Playwright keeps each spec file in one shard. Locally, `pnpm ci:e2e` runs the complete suite against the checkout and `pnpm ci:artifact` runs it against the ZIP. The CI checkout smoke and ZIP lanes retry the WordPress test repository clone on transient HTTP failures during setup.
 
 Documentation-only and translation-only diffs skip expensive lanes. The summary job still fails if a required lane is skipped when it should have run.
 
@@ -58,7 +58,8 @@ Documentation-only and translation-only diffs skip expensive lanes. The summary 
 | PHPCS + VIPCS + PHPStan + PHPUnit | `pnpm ci:php` |
 | i18n POT/catalog check | `pnpm ci:i18n` or `pnpm i18n:check` |
 | Production build | `pnpm ci:build` |
-| Isolated E2E (Docker) | `pnpm ci:e2e` |
+| Checkout smoke (Docker) | `pnpm ci:e2e:smoke` |
+| Full isolated E2E (Docker) | `pnpm ci:e2e` |
 | E2E against the Studio site | `pnpm test:e2e:studio` |
 | ZIP + verify | `pnpm ci:package` |
 | ZIP install proof | `pnpm ci:artifact` |
@@ -115,6 +116,8 @@ A screenshot only means something if the environment that made its baseline is t
 It is a required lane in `ci.yml`, under the CI Summary. Baselines made locally on Ubuntu 24.04 have matched the runners exactly. If they ever stop matching, dispatch `.github/workflows/update-visual-baselines.yml` to regenerate them on a runner, then review and commit the images it uploads.
 
 When a change is meant to look different, run `AB_VISUAL_UPDATE=1 pnpm ci:visual`, look at every rewritten image, and commit them with the change.
+
+Dispatch CI with `visual_image_pilot: true` and `publish: false` to compare the normal visual job against the pinned Playwright image on the same run. Both comparisons use the committed baselines. The image must match `@playwright/test` and pass the same screenshot and page-speed checks before adoption.
 
 ## Page speed
 
@@ -176,9 +179,9 @@ The release tags the commit the run tested, attests the ZIP, and publishes the c
 
 The plugin declares its version in three places: the plugin header (what WordPress reads), the `AGGRESSIVE_BLOCKS_VERSION` constant (what the code reads), and the readme's `Stable tag`. Packaging stamps the release version into all three in the ZIP (`aa_stamp_version` in `bin/release/lib.sh`), and package verification fails unless they agree with each other and with the release.
 
-The checkout keeps the version of the last release. After publishing, the `version-sync` job runs `bin/release/sync-version.sh` and opens a signed `chore(release): sync the plugin version to X` pull request from the `aggressive-ci` App. That PR merges itself once its required checks pass. A `chore` commit never plans a release. The PR policy recognizes only that exact shape (branch, bot, title, and the two files). The sync PR skips the build, PHP, and browser lanes, so the CI contracts check that the header, constant, Stable tag, and the header and readme floors all agree. The release fails its CI Summary if the sync job does not succeed.
+The checkout keeps the version of the last release. After publishing, the `version-sync` job runs `bin/release/sync-version.sh` and opens a signed `chore(release): sync the plugin version to X` pull request from the `aggressive-ci` App. That PR merges itself once its required checks pass. A `chore` commit never plans a release. The PR policy recognizes only that exact shape (branch, bot, title, and the two files). The sync PR and its version-only push to `main` use a required lightweight verifier. It compares the entire change with the canonical stamp and confirms the latest published release has the matching ZIP and checksum. This covers the header, constant, and Stable tag without rebuilding the release. The release fails its CI Summary if the sync job does not succeed.
 
-The `update-smoke` job (`pnpm ci:update-smoke`) also runs after publishing. It installs the released code as an old version on a clean site and requires it to update itself to the new release from GitHub, and to refuse a wrong checksum and a poisoned download cache. The CI Summary requires it on a release. See [docs/updates.md](updates.md).
+The `update-smoke` job (`pnpm ci:update-smoke`) also runs after publishing. It installs the released code as an old version on a clean site and requires it to update itself to the new release from GitHub, and to refuse a wrong checksum and a poisoned download cache. Before testing, it waits briefly for the public release metadata, checksum and readme. The CI Summary requires the live update and integrity tests to pass. Release dispatches have their own concurrency group, so a normal `main` push can run while a release retry waits for a runner. See [docs/updates.md](updates.md).
 
 Recovery procedure: `.github/workflows/release-recovery.yml` with the tag to rebuild. It rebuilds from the tag, re-runs package verification and artifact acceptance, refuses to replace a published asset with different bytes, then re-attaches the ZIP.
 

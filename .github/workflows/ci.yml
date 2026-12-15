@@ -11,12 +11,16 @@ on:
         description: 'Cut a release from main if the merged commits warrant one'
         type: boolean
         default: false
+      visual_image_pilot:
+        description: 'Compare a pinned Playwright image against the normal visual lane'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && 'aggressive-blocks-production-release' || format('{0}-{1}', github.workflow, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -31,6 +35,7 @@ jobs:
       code: ${{ steps.decide.outputs.code }}
       docs_only: ${{ steps.decide.outputs.docs_only }}
       version_sync: ${{ steps.decide.outputs.version_sync }}
+      sync_version: ${{ steps.decide.outputs.sync_version }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,10 +55,33 @@ jobs:
         id: decide
         env:
           IS_DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
           CHANGED_FILES: ${{ steps.filter.outputs.all_files }}
           HEAD_REF: ${{ github.head_ref }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          SYNC_TITLE: ${{ github.event.pull_request.title || github.event.head_commit.message }}
         run: node bin/ci/classify-changes.mjs
+
+  verify-version-sync:
+    name: 🔖 Verify Version Sync
+    runs-on: ubuntu-24.04
+    needs: changes
+    if: needs.changes.outputs.version_sync == 'true'
+    timeout-minutes: 3
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify the exact stamp against the published release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SYNC_VERSION: ${{ needs.changes.outputs.sync_version }}
+        run: bash bin/ci/verify-version-sync.sh "$BASE_SHA" "$SYNC_VERSION"
 
   release-plan:
     name: 🧮 Plan Release
@@ -243,14 +271,10 @@ jobs:
         run: pnpm ci:php
 
   e2e:
-    name: 🎭 Browser E2E (${{ matrix.shard }}/${{ strategy.job-total }})
+    name: 🎭 Browser Checkout Smoke
     runs-on: ubuntu-24.04
     needs: [build]
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -284,16 +308,14 @@ jobs:
       - name: Install Playwright browser
         run: bash bin/ci/with-ubuntu-apt.sh pnpm test:e2e:install
 
-      - name: Run end-to-end tests
-        env:
-          AA_E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-        run: pnpm ci:e2e
+      - name: Test the mapped checkout and development assets
+        run: pnpm ci:e2e:smoke
 
       - name: Upload Playwright report
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: checkout-smoke-report
           path: |
             playwright-report/
             test-results/
@@ -566,6 +588,13 @@ jobs:
           AA_RELEASE_VERSION: ${{ needs.release-plan.outputs.next_version }}
         run: pnpm ci:visual
 
+      - name: Compare screenshots in the pinned Playwright image
+        if: github.event_name == 'workflow_dispatch' && inputs.visual_image_pilot && !inputs.publish
+        env:
+          AB_VISUAL_PORT: '9981'
+          AB_VISUAL_PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+        run: pnpm ci:visual
+
       - name: Upload screenshot diffs
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -781,6 +810,7 @@ jobs:
     if: always()
     needs:
       - changes
+      - verify-version-sync
       - release-plan
       - dependency-review
       - lint-frontend
@@ -822,6 +852,7 @@ jobs:
           VISUAL_RESULT: ${{ needs.visual.result }}
           RELEASE_RESULT: ${{ needs.release.result }}
           VERSION_SYNC_RESULT: ${{ needs.version-sync.result }}
+          VERIFY_VERSION_SYNC_RESULT: ${{ needs.verify-version-sync.result }}
           UPDATE_SMOKE_RESULT: ${{ needs.update-smoke.result }}
           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
           VERSION_SYNC: ${{ needs.changes.outputs.version_sync }}

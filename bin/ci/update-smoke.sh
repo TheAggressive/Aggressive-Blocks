@@ -25,6 +25,8 @@ if [[ ! "${RELEASE}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 	exit 2
 fi
 
+bash "${SCRIPT_DIR}/wait-for-release.sh" "${RELEASE}"
+
 OLD_VERSION='0.0.1'
 PLUGIN='aggressive-blocks/aggressive-blocks.php'
 

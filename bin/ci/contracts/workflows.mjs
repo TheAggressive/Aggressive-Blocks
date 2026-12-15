@@ -73,6 +73,7 @@ const releaseJobs = parseJobs(releaseWorkflow);
 
 const EXPECTED_RELEASE_JOBS = [
   'changes',
+  'verify-version-sync',
   'release-plan',
   'dependency-review',
   'lint-frontend',
@@ -116,7 +117,7 @@ const PARITY_JOBS = {
   test: { setup: ['pnpm install --frozen-lockfile'], lanes: ['pnpm ci:php'] },
   e2e: {
     setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
-    lanes: ['pnpm ci:e2e'],
+    lanes: ['pnpm ci:e2e:smoke'],
   },
   package: {
     setup: ['pnpm install --frozen-lockfile'],
@@ -132,7 +133,7 @@ const PARITY_JOBS = {
   },
   visual: {
     setup: ['pnpm install --frozen-lockfile', installCiBrowsers],
-    lanes: ['pnpm ci:visual'],
+    lanes: ['pnpm ci:visual', 'pnpm ci:visual'],
   },
 };
 
@@ -613,6 +614,7 @@ const summaryNeeds = summaryJob?.needs ?? [];
 const summaryCommands = runCommands(summaryJob).join('\n');
 const summaryDependencies = [
   'changes',
+  'verify-version-sync',
   'release-plan',
   'lint-frontend',
   'i18n',
@@ -643,7 +645,7 @@ check(
 
 check(
   !releaseWorkflow.includes('pnpm exec playwright test'),
-  'ci.yml must run browser tests through the ci:e2e lane.'
+  'ci.yml must run browser tests through the canonical smoke and ZIP lanes.'
 );
 
 check(Boolean(summaryJob), 'ci.yml has no summary job.');
@@ -684,8 +686,33 @@ check(
 );
 
 check(
-  releaseSummaryScript.includes("requireSuccess('browser E2E', results.e2e)"),
-  'The release summary script must assert the E2E result explicitly.'
+  releaseSummaryScript.includes(
+    "requireSuccess('browser checkout smoke', results.e2e)"
+  ),
+  'The release summary script must require the checkout browser smoke result.'
+);
+
+check(
+  runCommands(releaseJobs['verify-version-sync']).includes(
+    'bash bin/ci/verify-version-sync.sh "$BASE_SHA" "$SYNC_VERSION"'
+  ) &&
+    releaseSummaryScript.includes(
+      "requireSuccess('version stamp verification', results.verifyVersionSync)"
+    ),
+  'Version-only runs must verify the stamp and require its successful result.'
+);
+
+const pilot = releaseJobs.visual?.steps?.find(
+  step => step.env?.AB_VISUAL_PLAYWRIGHT_IMAGE
+);
+const expectedPlaywrightImage = `mcr.microsoft.com/playwright:v${packageJson.devDependencies['@playwright/test']}-noble@sha256:`;
+const pilotImage = pilot?.env.AB_VISUAL_PLAYWRIGHT_IMAGE ?? '';
+check(
+  pilotImage.startsWith(expectedPlaywrightImage) &&
+    /^[a-f0-9]{64}$/u.test(pilotImage.slice(expectedPlaywrightImage.length)) &&
+    pilot?.if ===
+      "github.event_name == 'workflow_dispatch' && inputs.visual_image_pilot && !inputs.publish",
+  'The Playwright image pilot must match the installed version, use a digest, and stay opt-in on non-publishing runs.'
 );
 
 check(

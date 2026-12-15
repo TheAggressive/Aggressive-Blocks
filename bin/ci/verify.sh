@@ -17,7 +17,7 @@ pnpm ci:build
 pnpm ci:php
 
 pnpm ci:browser:install
-pnpm ci:e2e
+pnpm ci:e2e:smoke
 
 pnpm ci:package
 pnpm ci:artifact

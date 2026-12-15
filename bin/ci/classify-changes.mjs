@@ -14,20 +14,35 @@
  * decision made from that list is made here, where it can be proven.
  */
 
-/**
- * Whether a pull request is the machine-written version sync.
- *
- * Identified by branch AND author together. The branch name alone is not
- * enough — anyone can push a branch called chore/version-sync — but only the
- * App can author a pull request as its bot, so the pair is what makes skipping
- * lanes on it safe.
- *
- * @param {string} headRef Source branch of the pull request.
- * @param {string} author Login of the pull request author.
- * @returns {boolean}
- */
-export function isMachineVersionSync(headRef, author) {
-  return headRef === 'chore/version-sync' && author === 'aggressive-ci[bot]';
+/** Select the version check. It independently verifies the patch and release. */
+export function versionSyncCandidate({
+  event,
+  ref,
+  headRef,
+  author,
+  title,
+  files,
+}) {
+  const syncPull =
+    event === 'pull_request' &&
+    headRef === 'chore/version-sync' &&
+    author === 'aggressive-ci[bot]';
+  const mainPush = event === 'push' && ref === 'refs/heads/main';
+  if (
+    (!syncPull && !mainPush) ||
+    !files.length ||
+    files.some(
+      file => file !== 'aggressive-blocks.php' && file !== 'readme.txt'
+    )
+  ) {
+    return '';
+  }
+
+  return (
+    /^chore\(release\): sync the plugin version to (\d+\.\d+\.\d+)(?: \(#\d+\))?$/u.exec(
+      title.split('\n')[0]
+    )?.[1] ?? ''
+  );
 }
 
 /**
@@ -72,11 +87,7 @@ if (
   }
 
   let result;
-
-  const versionSync = isMachineVersionSync(
-    process.env.HEAD_REF ?? '',
-    process.env.PR_AUTHOR ?? ''
-  );
+  let version = '';
 
   if (process.env.IS_DISPATCH === 'true') {
     // A manual run has no diff to read. It is either a release or a deliberate
@@ -91,17 +102,26 @@ if (
       process.exit(1);
     }
 
-    if (!Array.isArray(files)) {
-      console.error('CHANGED_FILES must be a JSON array.');
+    if (!Array.isArray(files) || files.some(file => typeof file !== 'string')) {
+      console.error('CHANGED_FILES must be a JSON array of paths.');
       process.exit(1);
     }
 
     result = classifyChanges(files);
+    version = versionSyncCandidate({
+      event: process.env.EVENT_NAME ?? '',
+      ref: process.env.EVENT_REF ?? '',
+      headRef: process.env.HEAD_REF ?? '',
+      author: process.env.PR_AUTHOR ?? '',
+      title: process.env.SYNC_TITLE ?? '',
+      files,
+    });
   }
 
+  const versionSync = Boolean(version);
   appendFileSync(
     outputPath,
-    `code=${result.code}\ndocs_only=${result.docsOnly}\nversion_sync=${versionSync}\n`,
+    `code=${result.code}\ndocs_only=${result.docsOnly}\nversion_sync=${versionSync}\nsync_version=${version}\n`,
     'utf8'
   );
   console.log(
@@ -110,10 +130,7 @@ if (
 
   if (versionSync) {
     console.log(
-      'Machine version sync: build, PHP and browser lanes are skipped. Linting ' +
-        'still runs, because its version agreement contract ' +
-        '(bin/ci/contracts/toolchain.mjs) is what proves this pull request ' +
-        'does what it claims.'
+      'Version sync candidate: the required version check will verify the exact patch.'
     );
   }
 }
