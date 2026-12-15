@@ -14,6 +14,9 @@ ARTIFACT_HOME="${REPO_ROOT}/.cache/ci/wp-env-artifact"
 ARTIFACT_FILES="${REPO_ROOT}/.cache/ci/artifact-files"
 release_version="${AA_RELEASE_VERSION:-}"
 
+# shellcheck source=lib/wp-env-start.sh
+source "${SCRIPT_DIR}/lib/wp-env-start.sh"
+
 if [[ -n "${release_version}" ]]; then
 	package_name="aggressive-blocks-${release_version}.zip"
 else
@@ -72,7 +75,16 @@ cleanup() {
 }
 trap cleanup EXIT
 
-artifact_wp_env start
+install_path="$(
+	cd "${CONFIG_DIR}"
+	WP_ENV_HOME="${ARTIFACT_HOME}" node -e '
+		require("@wordpress/env/lib/config")
+			.loadConfig(process.cwd())
+			.then(config => console.log(config.workDirectoryPath));
+	'
+)"
+quarantine_incomplete_wp_env_checkouts "${install_path}"
+retry_wp_env_start "${install_path}" artifact_wp_env start
 artifact_wp_env clean all --no-scripts
 artifact_wp_env run cli wp plugin install \
 	"/var/www/html/wp-content/ab-artifacts/${package_name}" --activate --force

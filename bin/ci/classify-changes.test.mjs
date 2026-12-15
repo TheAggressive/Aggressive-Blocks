@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { classifyChanges, isMachineVersionSync } from './classify-changes.mjs';
+import { classifyChanges, versionSyncCandidate } from './classify-changes.mjs';
 
 describe('classifyChanges', () => {
   it('treats a translations-only diff as not code', () => {
@@ -90,29 +90,48 @@ describe('classifyChanges', () => {
   });
 });
 
-describe('isMachineVersionSync', () => {
-  it('recognises the sync pull request the release opened', () => {
+describe('versionSyncCandidate', () => {
+  const sync = {
+    event: 'pull_request',
+    ref: 'refs/pull/110/merge',
+    headRef: 'chore/version-sync',
+    author: 'aggressive-ci[bot]',
+    title: 'chore(release): sync the plugin version to 3.0.0',
+    files: ['aggressive-blocks.php', 'readme.txt'],
+  };
+
+  it('routes the release bot pull request to the exact version check', () => {
+    assert.equal(versionSyncCandidate(sync), '3.0.0');
+    assert.equal(versionSyncCandidate({ ...sync, author: 'someone' }), '');
+    assert.equal(versionSyncCandidate({ ...sync, headRef: 'other' }), '');
+  });
+
+  it('recognizes the squash merge on main without pull request identity', () => {
+    const push = {
+      ...sync,
+      event: 'push',
+      ref: 'refs/heads/main',
+      headRef: '',
+      author: '',
+      title: sync.title + ' (#110)' + '\n\nCo-authored-by: GitHub',
+    };
+    assert.equal(versionSyncCandidate(push), '3.0.0');
+    assert.equal(versionSyncCandidate({ ...push, ref: 'refs/heads/next' }), '');
     assert.equal(
-      isMachineVersionSync('chore/version-sync', 'aggressive-ci[bot]'),
-      true
+      versionSyncCandidate({ ...push, event: 'workflow_dispatch' }),
+      ''
     );
   });
 
-  it('rejects the branch name alone', () => {
-    // Anyone can push a branch with this name; only the App can author a pull
-    // request as its bot. Requiring both is what makes skipping lanes safe.
-    assert.equal(isMachineVersionSync('chore/version-sync', 'someone'), false);
-  });
-
-  it('rejects the bot on any other branch', () => {
+  it('keeps non-version and mixed changes on the regular pipeline', () => {
     assert.equal(
-      isMachineVersionSync('chore/i18n-mt-drafts', 'aggressive-ci[bot]'),
-      false
+      versionSyncCandidate({ ...sync, title: 'fix: edit the plugin' }),
+      ''
     );
-  });
-
-  it('claims nothing when identity is unavailable', () => {
-    // Push events carry no pull-request identity, so this must not fire there.
-    assert.equal(isMachineVersionSync('', ''), false);
+    assert.equal(versionSyncCandidate({ ...sync, files: [] }), '');
+    assert.equal(
+      versionSyncCandidate({ ...sync, files: [...sync.files, 'src/block.ts'] }),
+      ''
+    );
   });
 });

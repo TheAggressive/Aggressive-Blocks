@@ -65,17 +65,15 @@ export function evaluateReleaseSummary(environment) {
   const publishRequested = booleanOutput(environment, 'PUBLISH_REQUESTED', {
     allowEmpty: true,
   });
-  // The machine version sync carries one header line this pipeline just
-  // published and verified inside the archive, so the build, PHP and browser
-  // lanes skip. Requiring them would make that pull request unmergeable and
-  // strand the repository behind its own release — the exact drift the sync
-  // exists to end.
+  // The dedicated check proves the exact published version stamp before the
+  // aggregate gate accepts skipped build and test lanes.
   const versionSync = booleanOutput(environment, 'VERSION_SYNC', {
     allowEmpty: true,
   });
 
   const results = {
     changes: jobResult(environment, 'CHANGES_RESULT'),
+    verifyVersionSync: jobResult(environment, 'VERIFY_VERSION_SYNC_RESULT'),
     releasePlan: jobResult(environment, 'RELEASE_PLAN_RESULT'),
     dependencyReview: jobResult(environment, 'DEPENDENCY_REVIEW_RESULT'),
     frontend: jobResult(environment, 'FRONTEND_RESULT'),
@@ -124,7 +122,7 @@ export function evaluateReleaseSummary(environment) {
     );
   } else if (versionSync) {
     lines.push(
-      '**Machine version sync** — Linting ran; build, PHP and E2E were not applicable'
+      '**Machine version sync** — The published version check replaces the build and test lanes'
     );
   } else if (docsOnly) {
     lines.push(
@@ -145,7 +143,8 @@ export function evaluateReleaseSummary(environment) {
     `| i18n (POT drift + catalogs) | ${results.i18n} |`,
     `| Build | ${results.build} |`,
     `| PHP (syntax + PHPCS + PHPStan + PHPUnit) | ${results.php} |`,
-    `| Browser E2E | ${results.e2e} |`
+    `| Browser checkout smoke | ${results.e2e} |`,
+    `| Verify version sync | ${results.verifyVersionSync} |`
   );
 
   if (shouldRelease) {
@@ -181,6 +180,10 @@ export function evaluateReleaseSummary(environment) {
 
   requireSuccess('change detection', results.changes);
 
+  if (versionSync) {
+    requireSuccess('version stamp verification', results.verifyVersionSync);
+  }
+
   if (!docsOnly && !versionSync) {
     requireSuccess('i18n', results.i18n);
   }
@@ -190,16 +193,13 @@ export function evaluateReleaseSummary(environment) {
   }
 
   if (codeChanged && !versionSync) {
-    // Linting runs for every code diff, prose included — it is what validates
-    // the CI contracts themselves. The machine version sync is the exception:
-    // its content is a header this pipeline just published and verified inside
-    // the archive, so there is nothing here for linting to establish.
+    // The frontend lane checks CI contracts even on documentation-only diffs.
     requireSuccess('frontend', results.frontend);
 
     if (!docsOnly && !versionSync) {
       requireSuccess('build', results.build);
       requireSuccess('PHP', results.php);
-      requireSuccess('browser E2E', results.e2e);
+      requireSuccess('browser checkout smoke', results.e2e);
       requireSuccess('package', results.package);
       requireSuccess('artifact acceptance', results.artifactAcceptance);
       requireSuccess('WordPress floor', results.wpFloor);

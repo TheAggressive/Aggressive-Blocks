@@ -10,6 +10,7 @@ const successfulPullRequest = {
   SHOULD_RELEASE: '',
   NEXT_VERSION: '',
   CHANGES_RESULT: 'success',
+  VERIFY_VERSION_SYNC_RESULT: 'skipped',
   RELEASE_PLAN_RESULT: 'skipped',
   DEPENDENCY_REVIEW_RESULT: 'success',
   FRONTEND_RESULT: 'success',
@@ -46,7 +47,7 @@ describe('release summary gate', () => {
 
     assert.equal(result.failed, true);
     assert.deepEqual(result.errors, [
-      'Required browser E2E job concluded failure',
+      'Required browser checkout smoke job concluded failure',
     ]);
     assert.match(result.markdown, /Required CI gate failed/u);
   });
@@ -295,6 +296,7 @@ describe('release summary gate', () => {
     const result = evaluateReleaseSummary({
       ...successfulPullRequest,
       VERSION_SYNC: 'true',
+      VERIFY_VERSION_SYNC_RESULT: 'success',
       I18N_RESULT: 'skipped',
       BUILD_RESULT: 'skipped',
       PHP_RESULT: 'skipped',
@@ -305,10 +307,7 @@ describe('release summary gate', () => {
     assert.match(result.markdown, /Machine version sync/u);
   });
 
-  it('requires no lane at all for the machine version sync', () => {
-    // Every lane skips, including linting. The content is a header this
-    // pipeline just published and verified inside the archive, and the release
-    // run already required the version-sync job that produced it.
+  it('fails when the fast path skips version stamp verification', () => {
     const result = evaluateReleaseSummary({
       ...successfulPullRequest,
       VERSION_SYNC: 'true',
@@ -319,8 +318,10 @@ describe('release summary gate', () => {
       E2E_RESULT: 'skipped',
     });
 
-    assert.equal(result.failed, false);
-    assert.match(result.markdown, /Machine version sync/u);
+    assert.equal(result.failed, true);
+    assert.deepEqual(result.errors, [
+      'Required version stamp verification job concluded skipped',
+    ]);
   });
 
   it('still requires the release job itself on a publish run', () => {

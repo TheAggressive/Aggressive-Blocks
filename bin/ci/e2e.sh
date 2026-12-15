@@ -36,4 +36,4 @@ cd "${REPO_ROOT}"
 CI=1 \
 	WP_BASE_URL=http://localhost:9930 \
 	WP_ENV_CONFIG_DIR=bin/ci \
-	playwright test ${playwright_args[@]+"${playwright_args[@]}"}
+	playwright test ${playwright_args[@]+"${playwright_args[@]}"} "$@"

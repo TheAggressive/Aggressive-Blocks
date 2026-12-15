@@ -11,6 +11,7 @@ import { check, packageJson, repositoryRoot } from '../lib/contract-inputs.mjs';
 const GUARDS = {
   'bin/check-file-length.sh': 'bin/check-file-length.test.mjs',
   'bin/check-shell.sh': 'bin/check-shell.test.mjs',
+  'bin/ci/verify-version-sync.sh': 'bin/ci/verify-version-sync.test.mjs',
   'bin/i18n/check.sh': 'bin/i18n/validate-po.test.mjs',
   'bin/i18n/validate-po.sh': 'bin/i18n/validate-po.test.mjs',
   'bin/release/verify-package.sh': 'bin/release/verify-package.test.mjs',

@@ -6,6 +6,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/wp-env-start.sh
+source "${SCRIPT_DIR}/lib/wp-env-start.sh"
 install_path="$(bash "${SCRIPT_DIR}/wp-env.sh" install-path)"
 xdebug_mode="${AA_CI_XDEBUG_MODE:-}"
 
@@ -25,22 +27,8 @@ start_wp_env() {
 	fi
 }
 
+quarantine_incomplete_wp_env_checkouts "${install_path}"
 if [[ -f "${install_path}/docker-compose.yml" ]]; then
-	# An interrupted wp-env clone can leave a non-empty directory with an
-	# incomplete .git directory. Quarantine only those generated checkouts so
-	# wp-env can recreate them; never mutate a valid checkout.
-	quarantine_root=""
-	for checkout_name in WordPress-PHPUnit tests-WordPress-PHPUnit; do
-		checkout="${install_path}/${checkout_name}"
-		if [[ -d "${checkout}" && ! -f "${checkout}/.git/HEAD" ]]; then
-			if [[ -z "${quarantine_root}" ]]; then
-				quarantine_root="$(mktemp -d "${TMPDIR:-/tmp}/aa-wp-env-incomplete.XXXXXX")"
-			fi
-			mv "${checkout}" "${quarantine_root}/${checkout_name}"
-			echo "Quarantined incomplete wp-env checkout: ${checkout_name}"
-		fi
-	done
-
 	# Docker can create nested mapping placeholders as a remapped user. Repair
 	# only the generated parity wp-content tree through its existing Compose
 	# image before wp-env reconciles mappings. Repository sources are mounted
@@ -62,10 +50,10 @@ if [[ -f "${install_path}/docker-compose.yml" ]]; then
 			chmod -R a+rwX /repair/wp-content
 	fi
 
-	start_wp_env
+	retry_wp_env_start "${install_path}" start_wp_env
 	bash "${SCRIPT_DIR}/wp-env.sh" clean all --no-scripts
 else
-	start_wp_env
+	retry_wp_env_start "${install_path}" start_wp_env
 fi
 
 bash "${SCRIPT_DIR}/wp-env.sh" run cli wp --info
