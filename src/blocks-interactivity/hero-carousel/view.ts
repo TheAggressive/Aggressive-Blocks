@@ -30,6 +30,7 @@ import {
 } from './a11y';
 import { shouldIgnoreKeyboardEvent } from '../../utils/keyboard';
 import { BackgroundVideos } from './videos';
+import { StackedCoverImages } from './images';
 import { AutoplayEngine, type HoldReason } from './autoplay';
 import {
   CLONE_ATTR,
@@ -110,6 +111,7 @@ class HeroController {
   private readonly autoplay: AutoplayEngine;
   private readonly videos: BackgroundVideos;
   private readonly scrollGuard = new ProgrammaticScrollGuard();
+  private readonly coverImages?: StackedCoverImages;
   private resizeObserver: ResizeObserver | null = null;
   private layoutTimer = 0;
   private wrapCancel: (() => void) | null = null;
@@ -190,7 +192,10 @@ class HeroController {
       onPlaybackChange: playing => this.videos.sync(ctx.activeIndex, playing),
     });
 
-    this.applyFocalOrigins();
+    const coverImages = this.applyFocalOrigins();
+    if (ctx.transition !== 'slide') {
+      this.coverImages = new StackedCoverImages(coverImages);
+    }
     this.setupSeamlessLoop();
     this.observeLayout();
 
@@ -203,6 +208,7 @@ class HeroController {
         for (const entry of entries) {
           this.isVisible = entry.isIntersecting;
           this.autoplay.reconcile();
+          this.coverImages?.prefetchNext(ctx, this.isVisible);
         }
       },
       { threshold: VISIBILITY_THRESHOLD }
@@ -312,15 +318,16 @@ class HeroController {
   }
 
   /** Background motion should pan around the Cover's focal point, not the center. */
-  private applyFocalOrigins(): void {
-    for (const slide of this.slides) {
-      const bg = slide.querySelector<HTMLElement>(COVER_BG_SELECTOR);
+  private applyFocalOrigins(): Array<HTMLImageElement | null> {
+    return this.slides.map(slide => {
+      const bg = slide.querySelector<HTMLImageElement>(COVER_BG_SELECTOR);
       const objectPosition = bg ? getComputedStyle(bg).objectPosition : null;
       slide.style.setProperty(
         '--aa-hero-motion-origin',
         focalToTransformOrigin(objectPosition)
       );
-    }
+      return bg;
+    });
   }
 
   private onVisibilityChange = (): void => {
@@ -417,6 +424,7 @@ class HeroController {
     }
     this.ctx.activeIndex = index;
     this.ctx.displayIndex = index;
+    this.coverImages?.prefetchNext(this.ctx, this.isVisible);
     this.autoplay.reconcile();
     if (this.retainSlideFocus) {
       this.retainSlideFocus = false;
@@ -437,6 +445,7 @@ class HeroController {
 
     const from = this.ctx.activeIndex;
     const target = clampIndex(index, this.ctx.count);
+    this.coverImages?.load(target);
     const reduce = instant || prefersReducedMotion();
     const wrapping =
       this.seamless && isLoopWrap(from, target, this.ctx.count) && !reduce;
@@ -566,6 +575,7 @@ class HeroController {
 
   destroy(): void {
     this.wrapCancel?.();
+    this.coverImages?.destroy();
     this.autoplay.destroy();
     this.videos.destroy();
     this.scrollGuard.destroy();

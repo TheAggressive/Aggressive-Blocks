@@ -2,34 +2,49 @@ import { test, expect, type Page } from '@playwright/test';
 import { openPageEditor, publishAndGetUrl, deletePage } from './helpers';
 
 /**
- * Publish a page with one card whose back face holds a link, and open it.
- * Returns the page id so the caller can clean it up.
+ * Publish a page with one card whose back face holds a link.
  */
+async function createCardPage(
+  page: Page,
+  flipOn: 'hover' | 'click',
+  tallFaces = false
+) {
+  await openPageEditor(page);
+
+  await page.evaluate(
+    async ({ mode, tall }) => {
+      const { createBlock } = window.wp.blocks;
+      const faceContent = (content: string) =>
+        tall
+          ? createBlock('core/html', {
+              content: '<div style="min-height:160px">' + content + '</div>',
+            })
+          : createBlock('core/paragraph', { content });
+      const front = createBlock('aggressive-blocks/card-flip-front', {}, [
+        faceContent('FRONT'),
+      ]);
+      const back = createBlock('aggressive-blocks/card-flip-back', {}, [
+        faceContent('<a href="https://example.com">BACK LINK</a>'),
+      ]);
+      const card = createBlock(
+        'aggressive-blocks/card-flip',
+        { flipOn: mode },
+        [front, back]
+      );
+      window.wp.data.dispatch('core/block-editor').insertBlock(card);
+      await new Promise(r => setTimeout(r, 400));
+    },
+    { mode: flipOn, tall: tallFaces }
+  );
+
+  return publishAndGetUrl(page);
+}
+
 async function publishCard(
   page: Page,
   flipOn: 'hover' | 'click'
 ): Promise<number> {
-  await openPageEditor(page);
-
-  await page.evaluate(async mode => {
-    const { createBlock } = window.wp.blocks;
-    const front = createBlock('aggressive-blocks/card-flip-front', {}, [
-      createBlock('core/paragraph', { content: 'FRONT' }),
-    ]);
-    const back = createBlock('aggressive-blocks/card-flip-back', {}, [
-      createBlock('core/paragraph', {
-        content: '<a href="https://example.com">BACK LINK</a>',
-      }),
-    ]);
-    const card = createBlock('aggressive-blocks/card-flip', { flipOn: mode }, [
-      front,
-      back,
-    ]);
-    window.wp.data.dispatch('core/block-editor').insertBlock(card);
-    await new Promise(r => setTimeout(r, 400));
-  }, flipOn);
-
-  const { id, url } = await publishAndGetUrl(page);
+  const { id, url } = await createCardPage(page, flipOn);
   await page.goto(url);
   await page.locator('.aa-card-flip').first().waitFor();
   return id;
@@ -43,6 +58,7 @@ function cardParts(page: Page) {
     front: card.locator('.aa-card-flip__face--front'),
     back: card.locator('.aa-card-flip__face--back'),
     toggle: card.locator('.aa-card-flip__toggle'),
+    fallback: card.getByRole('checkbox', { name: 'Show back of card' }),
   };
 }
 
@@ -54,27 +70,66 @@ test.describe('Card Flip — front end', () => {
     pageId = 0;
   });
 
-  test('keeps both faces available when its script fails to load', async ({
+  test('keeps both faces reachable by keyboard when its script fails to load', async ({
     page,
   }) => {
     await page.route('**/card-flip/view.js*', route => route.abort());
     pageId = await publishCard(page, 'click');
-    const { card, front, back, toggle } = cardParts(page);
+    const { card, front, back, toggle, fallback } = cardParts(page);
     const link = back.getByRole('link', { name: 'BACK LINK' });
 
     await expect(card).not.toHaveClass(/is-interactive/);
     await expect(front).toBeVisible();
-    await expect(link).toBeVisible();
+    await expect(link).toBeHidden();
     await expect(toggle).toBeHidden();
 
-    const frontBox = await front.boundingBox();
-    const backBox = await back.boundingBox();
-    expect(frontBox).not.toBeNull();
-    expect(backBox).not.toBeNull();
-    expect(backBox!.y).toBeGreaterThanOrEqual(frontBox!.y + frontBox!.height);
+    await fallback.focus();
+    await fallback.press('Space');
+    await expect(fallback).toBeChecked();
+    await expect(front).toBeHidden();
+    await expect(link).toBeVisible();
     await link.focus();
     await expect(link).toBeFocused();
   });
+
+  test(
+    'keeps card height, selected face and keyboard focus when a slow script loads',
+    { tag: '@webkit' },
+    async ({ page }) => {
+      const { id, url } = await createCardPage(page, 'click', true);
+      pageId = id;
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      let releaseModule = () => {};
+      const scriptGate = new Promise<void>(resolve => {
+        releaseModule = resolve;
+      });
+      await page.route('**/card-flip/view.js*', async route => {
+        await scriptGate;
+        await route.continue();
+      });
+
+      const { card, back, fallback, toggle } = cardParts(page);
+      let before: number;
+      try {
+        await page.goto(url, { waitUntil: 'commit' });
+        await expect(fallback).toBeVisible();
+        await fallback.focus();
+        await fallback.press('Space');
+        await expect(
+          back.getByRole('link', { name: 'BACK LINK' })
+        ).toBeVisible();
+        before = (await card.boundingBox())!.height;
+      } finally {
+        releaseModule();
+      }
+
+      await expect(card).toHaveClass(/is-interactive/);
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await expect(toggle).toBeFocused();
+      expect((await card.boundingBox())!.height).toBeCloseTo(before, 0);
+    }
+  );
 
   test(
     'flips on click with correct inert + aria-pressed a11y',

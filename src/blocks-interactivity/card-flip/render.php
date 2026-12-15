@@ -8,8 +8,8 @@
  *
  * The flip is a button-driven disclosure: the button toggles `context.isFlipped`,
  * CSS performs the 3D flip, and view.ts marks the away-facing side `inert` so it
- * leaves the tab order / accessibility tree. Both faces are visible until
- * the store initializes, so their content is reachable without scripts. The hover
+ * leaves the tab order / accessibility tree. Before initialization, a native
+ * checkbox switches the visible face without JavaScript or a layout change. The hover
  * variant drives the same state from a mouse pointer; the button keeps it
  * reachable by keyboard, touch and reduced-motion, and Escape turns it back.
  *
@@ -63,6 +63,10 @@ $flip_icon = aggressive_blocks_get_icon(
 ?>
 <div <?php echo aggressive_blocks_get_block_wrapper_attributes( $wrapper_extra ); ?>>
 	<div class="aa-motion-stage"><div class="aa-motion-content">
+	<label class="aa-card-flip__fallback aa-icon-button aa-icon-button--only" data-wp-bind--hidden="context.isInteractive">
+		<input type="checkbox" aria-label="<?php esc_attr_e( 'Show back of card', 'aggressive-blocks' ); ?>" />
+		<?php echo aggressive_blocks_trusted_html( $flip_icon ); ?>
+	</label>
 	<button
 		type="button"
 		hidden
