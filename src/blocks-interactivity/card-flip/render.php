@@ -63,7 +63,7 @@ $flip_icon = aggressive_blocks_get_icon(
 ?>
 <div <?php echo aggressive_blocks_get_block_wrapper_attributes( $wrapper_extra ); ?>>
 	<div class="aa-motion-stage"><div class="aa-motion-content">
-	<label class="aa-card-flip__fallback aa-icon-button aa-icon-button--only" data-wp-bind--hidden="context.isInteractive">
+	<label class="aa-card-flip__fallback aa-icon-button aa-icon-button--only">
 		<input type="checkbox" aria-label="<?php esc_attr_e( 'Show back of card', 'aggressive-blocks' ); ?>" />
 		<?php echo aggressive_blocks_trusted_html( $flip_icon ); ?>
 	</label>
@@ -74,7 +74,6 @@ $flip_icon = aggressive_blocks_get_icon(
 		aria-pressed="false"
 		aria-label="<?php esc_attr_e( 'Flip card', 'aggressive-blocks' ); ?>"
 		data-wp-on--click="actions.toggle"
-		data-wp-bind--hidden="!context.isInteractive"
 		data-wp-bind--aria-pressed="context.isFlipped"
 	>
 		<?php echo aggressive_blocks_trusted_html( $flip_icon ); ?>
