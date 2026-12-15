@@ -319,7 +319,11 @@ msgstr ""
 msgid "No release notes were published."
 msgstr ""
 
-#: src/blocks-interactivity/card-flip/render.php:71
+#: src/blocks-interactivity/card-flip/render.php:67
+msgid "Show back of card"
+msgstr ""
+
+#: src/blocks-interactivity/card-flip/render.php:75
 msgid "Flip card"
 msgstr ""
 
@@ -332,7 +336,7 @@ msgid "Play slideshow"
 msgstr ""
 
 #: src/blocks-interactivity/hero-carousel/render.php:319
-#: src/blocks-interactivity/hero-carousel/render.php:591
+#: src/blocks-interactivity/hero-carousel/render.php:613
 msgid "Pause slideshow"
 msgstr ""
 
@@ -344,30 +348,30 @@ msgid "Slide %1$s of %2$s"
 msgstr ""
 
 #. translators: 1: current slide number, 2: total slide count.
-#: src/blocks-interactivity/hero-carousel/render.php:507
+#: src/blocks-interactivity/hero-carousel/render.php:529
 #: src/blocks-interactivity/horizontal-scroll/render.php:127
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:526
+#: src/blocks-interactivity/hero-carousel/render.php:548
 #: src/blocks-interactivity/horizontal-scroll/render.php:164
 #: build/blocks-interactivity/horizontal-scroll/index.js:1
 msgid "Previous slide"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:543
+#: src/blocks-interactivity/hero-carousel/render.php:565
 #: src/blocks-interactivity/horizontal-scroll/render.php:179
 #: build/blocks-interactivity/horizontal-scroll/index.js:1
 msgid "Next slide"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:565
+#: src/blocks-interactivity/hero-carousel/render.php:587
 msgid "Choose slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: src/blocks-interactivity/hero-carousel/render.php:571
+#: src/blocks-interactivity/hero-carousel/render.php:593
 #, php-format
 msgid "Go to slide %s"
 msgstr ""

@@ -4,9 +4,9 @@
  *
  * Production path: one IntersectionObserver per block toggles
  * `context.isVisible` (bound to the .is-visible class) and manages
- * stagger delays and the optional reverse-on-scroll-back exit. All state
- * lives per instance (context + closures) — nothing is shared between
- * blocks. Debug tooling lives in debug.ts and is only downloaded when a
+ * stagger delays and the optional reverse-on-scroll-back exit. Animation
+ * state lives per instance; the page-end fallback shares one scroll listener.
+ * Debug tooling lives in debug.ts and is only downloaded when a
  * block enables Debug Mode.
  *
  * Children render visible without JavaScript. On hydration the store arms
@@ -24,6 +24,7 @@ import {
   getVisibilityThreshold,
 } from '../debug-shared/utils';
 import type { AosDebugController } from './debug';
+import { isPageEnd, observePageEnd, schedulePageEndCheck } from './page-end';
 import { setupStaggerDelays, type StaggerConfig } from './stagger-math';
 
 // Re-export pure math for unit tests that import from this entry.
@@ -80,17 +81,6 @@ export const isInViewport = (element: HTMLElement): boolean => {
     rect.left < window.innerWidth
   );
 };
-
-/**
- * True when the page cannot scroll any further down. A block that ends in
- * the detection boundary's bottom inset (-25% by default) at this point can
- * never reach its trigger, so it is revealed where it stands instead.
- */
-export const isAtScrollEnd = (
-  scrollTop: number,
-  viewportHeight: number,
-  scrollHeight: number
-): boolean => scrollTop + viewportHeight >= scrollHeight - 1;
 
 /**
  * Whether an observer entry counts as entering. `isIntersecting` matters at
@@ -285,6 +275,13 @@ store('aggressive-blocks/animate-on-scroll', {
         }
       };
 
+      let stopPageEnd: (() => void) | undefined;
+      const watchPageEnd = (): void => {
+        stopPageEnd ??= observePageEnd(() => {
+          if (isInViewport(ref)) reveal();
+        });
+      };
+
       const reveal = (): void => {
         if (ctx.isVisible) {
           return;
@@ -294,19 +291,8 @@ store('aggressive-blocks/animate-on-scroll', {
         clearExitState();
         ctx.isVisible = true;
         ctx.hasAnimated = true;
-      };
-
-      // On screen at the end of the page, where scrolling can no longer
-      // carry the block up to its trigger.
-      const isStuckAtPageEnd = (): boolean => {
-        const scroller = document.scrollingElement ?? document.documentElement;
-        return (
-          isAtScrollEnd(
-            scroller.scrollTop,
-            window.innerHeight,
-            scroller.scrollHeight
-          ) && isInViewport(ref)
-        );
+        stopPageEnd?.();
+        stopPageEnd = undefined;
       };
 
       // Hidden content must never hold keyboard focus: show it, and keep it
@@ -317,6 +303,7 @@ store('aggressive-blocks/animate-on-scroll', {
       const handleExit = (): void => {
         ctx.isVisible = false;
         ctx.isExiting = true;
+        watchPageEnd();
 
         if (staggerEnabled) {
           setupStaggerDelays(ref, getStaggerConfig(ctx), true);
@@ -353,15 +340,17 @@ store('aggressive-blocks/animate-on-scroll', {
                 return;
               }
 
-              if (isEntering(entry, threshold) || isStuckAtPageEnd()) {
+              if (
+                isEntering(entry, threshold) ||
+                (isPageEnd() && isInViewport(ref))
+              ) {
                 reveal();
               } else if (
                 ctx.reverseOnScrollBack &&
                 ctx.isVisible &&
                 (entry.intersectionRatio <= exitThreshold ||
                   !entry.isIntersecting) &&
-                !hasFocusWithin() &&
-                !isStuckAtPageEnd()
+                !hasFocusWithin()
               ) {
                 handleExit();
               }
@@ -402,22 +391,10 @@ store('aggressive-blocks/animate-on-scroll', {
       motionChildren(ref).forEach(child => child.getBoundingClientRect());
       ref.removeAttribute('data-aos-preparing');
 
+      // A hidden block inside the bottom inset may never reach its trigger.
+      // Reveal it if the shared scroll check finds the end of the page.
+      if (!ctx.isVisible) watchPageEnd();
       observer.observe(ref);
-
-      // Scroll and resize are checked once per frame, and only while the
-      // block is hidden.
-      let frame = 0;
-      const checkPageEnd = (): void => {
-        if (frame || ctx.isVisible) {
-          return;
-        }
-        frame = window.requestAnimationFrame(() => {
-          frame = 0;
-          if (!ctx.isVisible && isStuckAtPageEnd()) {
-            reveal();
-          }
-        });
-      };
       // The observer updates its root/target geometry automatically, but
       // its threshold list is immutable. Rebuild when the reachable entry
       // threshold changes after a viewport resize or content reflow.
@@ -432,7 +409,7 @@ store('aggressive-blocks/animate-on-scroll', {
           debugController?.destroy();
           debugController = createDebug?.() ?? null;
         }
-        checkPageEnd();
+        if (!ctx.isVisible) schedulePageEndCheck();
       };
       const resizeObserver =
         typeof ResizeObserver === 'undefined'
@@ -440,19 +417,15 @@ store('aggressive-blocks/animate-on-scroll', {
           : new ResizeObserver(refreshGeometry);
       resizeObserver?.observe(ref);
       ref.addEventListener('focusin', reveal);
-      window.addEventListener('scroll', checkPageEnd, { passive: true });
       window.addEventListener('resize', refreshGeometry, { passive: true });
 
       return () => {
         stopStage();
+        stopPageEnd?.();
         disposed = true;
         ref.removeEventListener('focusin', reveal);
-        window.removeEventListener('scroll', checkPageEnd);
         window.removeEventListener('resize', refreshGeometry);
         resizeObserver?.disconnect();
-        if (frame) {
-          window.cancelAnimationFrame(frame);
-        }
         observer.disconnect();
         if (exitTimeout !== null) {
           clearTimeout(exitTimeout);

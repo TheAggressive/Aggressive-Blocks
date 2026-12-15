@@ -44,7 +44,7 @@ test.describe('Viewport motion boundaries', { tag: '@webkit' }, () => {
       await page.goto('about:blank');
       await page.setViewportSize({ width, height: 720 });
       await page.setContent(
-        '<style>body{margin:0}.aa-card-flip{aspect-ratio:16/9;border-radius:24px}.aa-card-flip__face{min-height:200px}</style><div class="aa-card-flip"><div class="aa-motion-stage"><div class="aa-motion-content"><button class="aa-card-flip__toggle">Flip</button><div class="aa-card-flip__inner"><div class="aa-card-flip__face">Front</div><div class="aa-card-flip__face aa-card-flip__face--back">Back</div></div></div></div></div>'
+        '<style>body{margin:0}.aa-card-flip{aspect-ratio:16/9;border-radius:24px}.aa-card-flip__face{min-height:200px}</style><div class="aa-card-flip is-interactive"><div class="aa-motion-stage"><div class="aa-motion-content"><button class="aa-card-flip__toggle">Flip</button><div class="aa-card-flip__inner"><div class="aa-card-flip__face aa-card-flip__face--front">Front</div><div class="aa-card-flip__face aa-card-flip__face--back">Back</div></div></div></div></div>'
       );
       await page.addStyleTag({ content: cardCss });
       await page.addScriptTag({ content: script });

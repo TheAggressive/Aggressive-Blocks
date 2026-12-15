@@ -5,16 +5,22 @@ import { openPageEditor, publishAndGetUrl, deletePage } from './helpers';
 async function publishCarousel(
   page: Page,
   attributes: Record<string, unknown>,
-  coverAttributes: Record<string, unknown> = {}
+  coverAttributes: Record<string, unknown> | Array<Record<string, unknown>> = {}
 ): Promise<{ id: number; url: string }> {
   await openPageEditor(page);
   await page.evaluate(
     async ([attrs, cover]) => {
       const { createBlock } = window.wp.blocks;
-      const slides = ['One', 'Two', 'Three'].map(label =>
-        createBlock('core/cover', { dimRatio: 0, minHeight: 320, ...cover }, [
-          createBlock('core/paragraph', { content: `Slide ${label}` }),
-        ])
+      const slides = ['One', 'Two', 'Three'].map((label, index) =>
+        createBlock(
+          'core/cover',
+          {
+            dimRatio: 0,
+            minHeight: 320,
+            ...(Array.isArray(cover) ? cover[index] : cover),
+          },
+          [createBlock('core/paragraph', { content: `Slide ${label}` })]
+        )
       );
       window.wp.data
         .dispatch('core/block-editor')
@@ -82,6 +88,65 @@ test.describe('Hero Carousel — front end', () => {
     await expect(slides.nth(0)).toHaveClass(/\bis-active\b/);
     await expect(firstDot).toHaveAttribute('aria-current', 'true');
   });
+
+  test(
+    'loads the first cover before prefetching one stacked slide and fetches the selected cover',
+    { tag: '@webkit' },
+    async ({ page, baseURL }) => {
+      const covers = [1, 2, 3].map(index => ({
+        url: new URL(`/ab-test-hero-cover-${index}.svg`, baseURL).href,
+      }));
+      // Serve the placeholder images during editor save as well.
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="blue"/></svg>';
+      const media = /\/ab-test-hero-cover-[123]\.svg$/u;
+      await page.route(media, route =>
+        route.fulfill({ contentType: 'image/svg+xml', body: svg })
+      );
+      const { id, url } = await publishCarousel(
+        page,
+        { transition: 'fade', autoplay: false, loop: false },
+        covers
+      );
+      pageId = id;
+
+      let finishFirstCover = () => {};
+      const firstCover = new Promise<void>(resolve => {
+        finishFirstCover = resolve;
+      });
+      const requests = new Set<string>();
+      await page.route(media, async route => {
+        const requested = route.request().url();
+        requests.add(requested);
+        if (requested === covers[0].url) await firstCover;
+        await route.fulfill({ contentType: 'image/svg+xml', body: svg });
+      });
+
+      const images = page.locator('.aa-hero .wp-block-cover__image-background');
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await expect.poll(() => requests.has(covers[0].url)).toBe(true);
+        await expect(images.nth(0)).toHaveAttribute('fetchpriority', 'high');
+        await expect(images.nth(1)).toHaveAttribute(
+          'data-aa-hero-image-url',
+          covers[1].url
+        );
+        await expect(images.nth(2)).toHaveAttribute(
+          'data-aa-hero-image-url',
+          covers[2].url
+        );
+        expect([...requests]).toEqual([covers[0].url]);
+      } finally {
+        finishFirstCover();
+      }
+
+      await expect.poll(() => requests.has(covers[1].url)).toBe(true);
+      expect(requests.has(covers[2].url)).toBe(false);
+      await page.locator('.aa-hero__dot').nth(2).click();
+      await expect.poll(() => requests.has(covers[2].url)).toBe(true);
+      await expect(images.nth(2)).toHaveAttribute('src', covers[2].url);
+    }
+  );
 
   test(
     'opens the deep-linked slide in looping slide mode',

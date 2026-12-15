@@ -96,9 +96,25 @@ import {
   calculateWaveDelay,
   getExitHoldMs,
   getMaxChildStaggerDelaySeconds,
-  isAtScrollEnd,
   parseCssTimeSeconds,
 } from '../view';
+import { isAtScrollEnd } from '../page-end';
+
+const mounted = new Set<() => void>();
+
+function mountObserver(): (() => void) | undefined {
+  const cleanup = holder.config!.callbacks.initObserver();
+  if (!cleanup) return;
+  mounted.add(cleanup);
+  return () => {
+    if (mounted.delete(cleanup)) cleanup();
+  };
+}
+
+afterEach(() => {
+  mounted.forEach(cleanup => cleanup());
+  mounted.clear();
+});
 
 describe('parseCssTimeSeconds', () => {
   it('parses seconds and milliseconds', () => {
@@ -219,7 +235,7 @@ describe('initObserver stagger children', () => {
       staggerDelay: 0.2,
     };
 
-    holder.config!.callbacks.initObserver();
+    mountObserver();
 
     const delays = [...holder.ref.children].map(child =>
       (child as HTMLElement).style.getPropertyValue(
@@ -252,7 +268,7 @@ describe('initObserver reverse-on-scroll-back', () => {
       reverseOnScrollBack: true,
       ...ctxOverrides,
     };
-    const cleanup = holder.config!.callbacks.initObserver();
+    const cleanup = mountObserver();
     return { observer: observers[0], cleanup };
   };
 
@@ -349,7 +365,7 @@ describe('initObserver reverse-on-scroll-back', () => {
       staggerDelay: 0.2,
     };
 
-    holder.config!.callbacks.initObserver();
+    mountObserver();
     const observer = observers[0];
 
     observer.callback([{ intersectionRatio: 0.4, isIntersecting: true }]);
@@ -402,7 +418,7 @@ describe('initObserver reduced motion', () => {
       respectReducedMotion: true,
     };
 
-    holder.config!.callbacks.initObserver();
+    mountObserver();
 
     expect(holder.ctx.isVisible).toBe(true);
     expect(holder.ctx.hasAnimated).toBe(true);
@@ -450,7 +466,7 @@ describe('initObserver arming and entry', () => {
       reverseOnScrollBack: false,
       ...ctxOverrides,
     };
-    const cleanup = holder.config!.callbacks.initObserver();
+    const cleanup = mountObserver();
     if (cleanup) cleanups.push(cleanup);
     return { ref: holder.ref, observer: observers[0] };
   };
@@ -613,6 +629,13 @@ describe('initObserver reveal without reaching the trigger', () => {
   const PAGE_BOTTOM = { top: 688, bottom: 768 };
 
   let rect = OFF_SCREEN;
+  let queuedFrame: FrameRequestCallback | undefined;
+
+  function flushFrame(): void {
+    const render = queuedFrame;
+    queuedFrame = undefined;
+    render?.(0);
+  }
 
   const setRect = (next: { top: number; bottom: number }) => {
     rect = next;
@@ -642,18 +665,24 @@ describe('initObserver reveal without reaching the trigger', () => {
       reverseOnScrollBack: false,
       ...ctxOverrides,
     };
-    const cleanup = holder.config!.callbacks.initObserver();
-    return { ref: holder.ref, observer: observers[0], cleanup };
+    const cleanup = mountObserver();
+    return {
+      ref: holder.ref,
+      observer: observers[0],
+      ctx: holder.ctx,
+      cleanup,
+    };
   };
 
   beforeEach(() => {
+    queuedFrame = undefined;
     setRect(OFF_SCREEN);
     page.scrollTop = 0;
     page.scrollHeight = 2000 + window.innerHeight;
     jest
       .spyOn(window, 'requestAnimationFrame')
       .mockImplementation((cb: FrameRequestCallback) => {
-        cb(0);
+        queuedFrame = cb;
         return 1;
       });
   });
@@ -682,8 +711,26 @@ describe('initObserver reveal without reaching the trigger', () => {
     page.scrollTop = 2000;
     setRect(PAGE_BOTTOM);
     window.dispatchEvent(new Event('scroll'));
+    flushFrame();
 
     expect(holder.ctx.isVisible).toBe(true);
+  });
+
+  it('checks the page end once per frame for multiple hidden blocks', () => {
+    const first = setup();
+    const second = setup();
+    page.scrollTop = 2000;
+    setRect(PAGE_BOTTOM);
+
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+    flushFrame();
+
+    expect(first.ctx.isVisible).toBe(true);
+    expect(second.ctx.isVisible).toBe(true);
+    window.dispatchEvent(new Event('scroll'));
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
   });
 
   it('leaves a block on screen but short of the page end to the observer', () => {
@@ -692,6 +739,7 @@ describe('initObserver reveal without reaching the trigger', () => {
     page.scrollTop = 1500;
     setRect(PAGE_BOTTOM);
     window.dispatchEvent(new Event('scroll'));
+    flushFrame();
 
     expect(holder.ctx.isVisible).toBe(false);
   });
@@ -711,6 +759,7 @@ describe('initObserver reveal without reaching the trigger', () => {
     page.scrollTop = 2000;
     setRect(PAGE_BOTTOM);
     window.dispatchEvent(new Event('scroll'));
+    flushFrame();
     expect(holder.ctx.isVisible).toBe(true);
 
     observer.callback([{ intersectionRatio: 0, isIntersecting: false }]);
@@ -725,6 +774,7 @@ describe('initObserver reveal without reaching the trigger', () => {
     page.scrollTop = 2000;
     setRect(PAGE_BOTTOM);
     window.dispatchEvent(new Event('scroll'));
+    flushFrame();
 
     expect(holder.ctx.isVisible).toBe(false);
   });

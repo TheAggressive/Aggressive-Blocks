@@ -7,9 +7,6 @@
   position: relative;
   display: grid;
   width: 100%;
-}
-
-.aa-card-flip.is-interactive {
 
   /* Reserve room for the absolutely-positioned flip control. Without this a
      card whose faces are shorter than the control (e.g. a single line of text)
@@ -37,7 +34,8 @@
 /* Flip control — always present for keyboard / touch / reduced-motion.
    On the hover variant with a real hover pointer it stays out of the way until
    the card is hovered or focused (but is always operable). */
-.aa-card-flip__toggle {
+.aa-card-flip__toggle,
+.aa-card-flip__fallback {
   --aa-icon-button-background: color-mix(in srgb, canvas 86%, transparent);
   --aa-icon-button-border: color-mix(in srgb, currentcolor 28%, transparent);
   --aa-icon-button-color: currentcolor;
@@ -49,14 +47,34 @@
   box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 14%);
 }
 
-.aa-card-flip__toggle[hidden] {
+.aa-card-flip__toggle[hidden],
+.aa-card-flip__fallback[hidden] {
   display: none;
 }
 
-.aa-card-flip__toggle svg {
+.aa-card-flip__fallback input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.aa-card-flip__fallback:focus-within {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.aa-card-flip__toggle svg,
+.aa-card-flip__fallback svg {
   width: 1.125rem;
   height: 1.125rem;
   pointer-events: none;
+}
+
+.aa-card-flip__toggle svg {
   transition: transform 300ms ease;
 }
 
@@ -83,32 +101,45 @@
 .aa-card-flip__inner {
   display: grid;
   border-radius: inherit;
+  transform-style: preserve-3d;
 }
 
 .aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner {
-  transform-style: preserve-3d;
   transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Both faces occupy the same grid cell, so the card sizes to the taller face
    (content-driven height) instead of needing a fixed aspect ratio. */
 .aa-card-flip__face {
+  grid-area: 1 / 1;
   min-width: 0;
   border-radius: inherit;
 }
 
+/* Keep both faces in the grid from first paint, including when the view
+ * module is delayed or unavailable. The native checkbox switches faces. */
+.aa-card-flip:not(.is-interactive) > .aa-motion-stage > .aa-motion-content:not(:has(> .aa-card-flip__fallback input:checked)) > .aa-card-flip__inner > .aa-card-flip__face--back,
+.aa-card-flip:not(.is-interactive) > .aa-motion-stage > .aa-motion-content:has(> .aa-card-flip__fallback input:checked) > .aa-card-flip__inner > .aa-card-flip__face--front {
+  visibility: hidden;
+
+  /* Descendants can override inherited visibility, including nested cards. */
+  & * {
+    visibility: hidden !important;
+  }
+}
+
 .aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner > .aa-card-flip__face {
-  grid-area: 1 / 1;
   backface-visibility: hidden;
 }
 
-.aa-card-flip.is-interactive > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner > .aa-card-flip__face--back {
+.aa-card-flip__face--back {
   transform: rotateY(180deg);
 }
 
 /* Flip. Both variants follow is-flipped from the store, so the visible face
    always matches the one left out of `inert`. */
-.aa-card-flip.is-flipped > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner {
+.aa-card-flip.is-flipped > .aa-motion-stage > .aa-motion-content > .aa-card-flip__inner,
+.aa-card-flip:not(.is-interactive) > .aa-motion-stage > .aa-motion-content:has(> .aa-card-flip__fallback input:checked) > .aa-card-flip__inner {
   transform: rotateY(180deg);
 }
 

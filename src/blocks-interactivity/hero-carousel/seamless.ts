@@ -15,7 +15,7 @@ import {
   seamlessPhysicalTarget,
 } from './logic';
 
-/** Clone a slide for the seamless track, with eager media and muted video. */
+/** Clone a slide for the seamless track, with low-priority images and muted video. */
 export function prepareClone(
   source: HTMLElement,
   kind: 'first' | 'last'
@@ -33,9 +33,7 @@ export function prepareClone(
   clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
 
   clone.querySelectorAll('img').forEach(img => {
-    img.loading = 'eager';
-    img.setAttribute('fetchpriority', 'high');
-    img.removeAttribute('decoding');
+    img.setAttribute('fetchpriority', 'low');
   });
 
   clone.querySelectorAll('video').forEach(video => {

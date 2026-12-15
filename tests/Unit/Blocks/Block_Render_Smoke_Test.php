@@ -315,6 +315,47 @@ class Block_Render_Smoke_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Later covers defer without losing their responsive source information.
+	 *
+	 * @return void
+	 */
+	public function test_hero_carousel_defers_later_cover_images(): void {
+		$slides = array();
+		foreach ( array( 'first', 'second' ) as $slide ) {
+			$url      = 'https://example.com/' . $slide . '.jpg';
+			$cover    = '<div class="wp-block-cover"><img class="wp-block-cover__image-background" src="' . esc_url( $url ) . '" width="1200" height="800" alt="" /></div>';
+			$slides[] = array(
+				'blockName'    => 'core/cover',
+				'attrs'        => array( 'url' => $url ),
+				'innerBlocks'  => array(),
+				'innerHTML'    => $cover,
+				'innerContent' => array( $cover ),
+			);
+		}
+
+		foreach ( array( 'fade', 'slide' ) as $transition ) {
+			$html      = $this->render( 'hero-carousel', array( 'transition' => $transition ), $slides );
+			$processor = new \WP_HTML_Tag_Processor( wp_filter_content_tags( $html, 'the_content' ) );
+			$query     = array( 'class_name' => 'wp-block-cover__image-background' );
+
+			$this->assertTrue( $processor->next_tag( $query ) );
+			$this->assertSame( 'https://example.com/first.jpg', $processor->get_attribute( 'src' ) );
+			$this->assertSame( 'high', $processor->get_attribute( 'fetchpriority' ) );
+			$this->assertTrue( $processor->next_tag( $query ) );
+			$this->assertSame( 'low', $processor->get_attribute( 'fetchpriority' ) );
+			$this->assertSame( '100vw', $processor->get_attribute( 'sizes' ) );
+
+			if ( 'fade' === $transition ) {
+				$this->assertNull( $processor->get_attribute( 'src' ) );
+				$this->assertSame( 'https://example.com/second.jpg', $processor->get_attribute( 'data-aa-hero-image-url' ) );
+			} else {
+				$this->assertSame( 'https://example.com/second.jpg', $processor->get_attribute( 'src' ) );
+				$this->assertSame( 'lazy', $processor->get_attribute( 'loading' ) );
+			}
+		}
+	}
+
+	/**
 	 * Opening tag of a rendered animate-on-scroll block.
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.

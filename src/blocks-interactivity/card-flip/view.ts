@@ -97,8 +97,31 @@ store('aggressive-blocks/card-flip', {
       const { ref } = getElement();
       if (!ref) return;
 
-      getContext<CardFlipContext>().isInteractive = true;
-      return mountMotionStage(ref);
+      const content = motionContent(ref);
+      const fallback = content.querySelector<HTMLInputElement>(
+        ':scope > .aa-card-flip__fallback input'
+      );
+      const ctx = getContext<CardFlipContext>();
+      if (fallback?.checked) ctx.isFlipped = true;
+      ctx.isInteractive = true;
+      const stopStage = mountMotionStage(ref);
+
+      // Hand off focus only if hydration hides the control being used.
+      if (!fallback || ref.ownerDocument.activeElement !== fallback)
+        return stopStage;
+
+      const frame = requestAnimationFrame(() => {
+        const { activeElement, body } = ref.ownerDocument;
+        if (activeElement === fallback || activeElement === body) {
+          content
+            .querySelector<HTMLButtonElement>(':scope > .aa-card-flip__toggle')
+            ?.focus({ preventScroll: true });
+        }
+      });
+      return () => {
+        cancelAnimationFrame(frame);
+        stopStage();
+      };
     },
     // Runs on hydration and whenever isFlipped changes.
     syncFaces(): void {

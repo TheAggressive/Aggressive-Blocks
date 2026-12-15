@@ -8,7 +8,7 @@
  *
  * Progressive enhancement: slide 1 renders fully visible with zero JS
  * (static hero fallback); its image is forced eager + fetchpriority="high"
- * for LCP while all later slides lazy-load.
+ * for LCP while later images are loaded when the visitor can see them.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    InnerBlocks HTML (unused — slides render individually).
@@ -335,11 +335,9 @@ if ( $hero_autoplay && $hero_pause_hover ) {
 /**
  * Tune cover slide images for LCP and editor resolution.
  *
- * Slide 1 is the likely LCP element: force eager + fetchpriority="high".
- * Later slides are stacked in the same viewport box, so `loading="lazy"`
- * never defers them; they load eagerly at fetchpriority="low" instead. Lazy
- * would also make core prepend `sizes="auto"`, which measures only the img
- * box width and undersizes an object-fit: cover image in a tall slide.
+ * Prioritize the first Cover background. Later native slides can use browser
+ * lazy loading, but fade/crossfade slides share the same viewport box and
+ * need their URLs deferred until the view module requests them.
  *
  * Cover background images resolve from the editor `sizeSlug` (default
  * `full`) and carry the attachment's full srcset, so each device fetches
@@ -352,9 +350,10 @@ if ( $hero_autoplay && $hero_pause_hover ) {
  * @param string $html        Rendered cover HTML.
  * @param bool   $first       Whether this is the first slide.
  * @param array  $cover_attrs Cover block attributes.
+ * @param bool   $stacked     Whether the carousel uses a stacked transition.
  * @return string
  */
-$hero_tune_images = static function ( string $html, bool $first, array $cover_attrs ): string {
+$hero_tune_images = static function ( string $html, bool $first, array $cover_attrs, bool $stacked ): string {
 	if ( ! class_exists( '\WP_HTML_Tag_Processor' ) ) {
 		return $html;
 	}
@@ -384,10 +383,12 @@ $hero_tune_images = static function ( string $html, bool $first, array $cover_at
 
 	$processor = new \WP_HTML_Tag_Processor( $html );
 	while ( $processor->next_tag( array( 'tag_name' => 'IMG' ) ) ) {
-		$class_name  = (string) ( $processor->get_attribute( 'class' ) ?? '' );
-		$is_cover_bg = str_contains( $class_name, 'wp-block-cover__image-background' );
+		$class_name = (string) ( $processor->get_attribute( 'class' ) ?? '' );
+		if ( ! str_contains( $class_name, 'wp-block-cover__image-background' ) ) {
+			continue;
+		}
 
-		if ( $is_cover_bg && null !== $resolved ) {
+		if ( null !== $resolved ) {
 			$processor->set_attribute( 'src', $resolved['url'] );
 			if ( $resolved['width'] > 0 ) {
 				$processor->set_attribute( 'width', (string) $resolved['width'] );
@@ -421,9 +422,30 @@ $hero_tune_images = static function ( string $html, bool $first, array $cover_at
 			$processor->remove_attribute( 'loading' );
 			$processor->set_attribute( 'fetchpriority', 'high' );
 		} else {
-			$processor->set_attribute( 'loading', 'eager' );
 			$processor->set_attribute( 'fetchpriority', 'low' );
+			if ( $stacked ) {
+				$src = $processor->get_attribute( 'src' );
+				if ( is_string( $src ) && '' !== $src ) {
+					$processor->set_attribute( 'data-aa-hero-image-url', $src );
+					$processor->remove_attribute( 'src' );
+					$srcset = $processor->get_attribute( 'srcset' );
+					if ( is_string( $srcset ) && '' !== $srcset ) {
+						$processor->set_attribute( 'data-aa-hero-image-candidates', $srcset );
+						$processor->remove_attribute( 'srcset' );
+					}
+					$processor->set_attribute( 'loading', 'eager' );
+				}
+			} else {
+				$processor->set_attribute( 'loading', 'lazy' );
+				// The absolutely positioned Cover media is sized in CSS. Keep
+				// its height hint but omit width so core won't prepend sizes=auto,
+				// which undersizes object-fit: cover images in tall slides.
+				if ( is_string( $processor->get_attribute( 'height' ) ) ) {
+					$processor->remove_attribute( 'width' );
+				}
+			}
 		}
+		break;
 	}
 	return $processor->get_updated_html();
 };
@@ -491,7 +513,7 @@ $hero_slide_thumb = static function ( array $cover_attrs ) use ( $hero_css_color
 					$hero_slide_classes[] = 'aa-hero__slide--motion-' . $hero_variant;
 				}
 				$hero_slide_html = render_block( $hero_slide_block );
-				$hero_slide_html = $hero_tune_images( $hero_slide_html, 0 === $hero_index, $hero_slide_attrs );
+				$hero_slide_html = $hero_tune_images( $hero_slide_html, 0 === $hero_index, $hero_slide_attrs, 'slide' !== $hero_transition );
 
 				// Pre-hydration a11y for stacked modes: only slide 1 is reachable.
 				$hero_is_hidden = 'slide' !== $hero_transition && 0 !== $hero_index;

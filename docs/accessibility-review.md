@@ -39,6 +39,7 @@ For each block, move through it three ways: <kbd>Tab</kbd> only, the screen read
 - [ ] The control is announced as "Flip card", toggle button, not pressed. After activating it: pressed.
 - [ ] Before flipping, the back face's link can't be reached by <kbd>Tab</kbd> or by reading. After flipping, it can, and the front face's content can't.
 - [ ] <kbd>Escape</kbd> on the back face turns the card back and leaves focus on "Flip card".
+- [ ] With the Card Flip view script blocked, the "Show back of card" checkbox switches faces with <kbd>Space</kbd>. The visible face is readable and its links are reachable. The other face stays out of the tab order.
 
 ### Split Story
 
