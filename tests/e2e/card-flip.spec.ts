@@ -119,12 +119,15 @@ test.describe('Card Flip — front end', () => {
         await expect(
           back.getByRole('link', { name: 'BACK LINK' })
         ).toBeVisible();
+        await expect(fallback).toBeFocused();
+        await expect(toggle).toBeHidden();
         before = (await card.boundingBox())!.height;
       } finally {
         releaseModule();
       }
 
       await expect(card).toHaveClass(/is-interactive/);
+      await expect(fallback).toBeHidden();
       await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       await expect(toggle).toBeFocused();
       expect((await card.boundingBox())!.height).toBeCloseTo(before, 0);

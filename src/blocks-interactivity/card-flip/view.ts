@@ -98,30 +98,28 @@ store('aggressive-blocks/card-flip', {
       if (!ref) return;
 
       const content = motionContent(ref);
-      const fallback = content.querySelector<HTMLInputElement>(
-        ':scope > .aa-card-flip__fallback input'
+      const fallback = content.querySelector<HTMLLabelElement>(
+        ':scope > .aa-card-flip__fallback'
       );
+      const checkbox = fallback?.querySelector('input');
+      const toggle = content.querySelector<HTMLButtonElement>(
+        ':scope > .aa-card-flip__toggle'
+      );
+      if (!toggle) return;
+
       const ctx = getContext<CardFlipContext>();
-      if (fallback?.checked) ctx.isFlipped = true;
+      if (checkbox?.checked) ctx.isFlipped = true;
+
+      // Move focus while both controls are available. Hiding the focused
+      // checkbox before the button is visible can drop focus in WebKit.
+      toggle.hidden = false;
+      if (checkbox && ref.ownerDocument.activeElement === checkbox) {
+        toggle.setAttribute('aria-pressed', String(ctx.isFlipped));
+        toggle.focus({ preventScroll: true });
+      }
+      if (fallback) fallback.hidden = true;
       ctx.isInteractive = true;
-      const stopStage = mountMotionStage(ref);
-
-      // Hand off focus only if hydration hides the control being used.
-      if (!fallback || ref.ownerDocument.activeElement !== fallback)
-        return stopStage;
-
-      const frame = requestAnimationFrame(() => {
-        const { activeElement, body } = ref.ownerDocument;
-        if (activeElement === fallback || activeElement === body) {
-          content
-            .querySelector<HTMLButtonElement>(':scope > .aa-card-flip__toggle')
-            ?.focus({ preventScroll: true });
-        }
-      });
-      return () => {
-        cancelAnimationFrame(frame);
-        stopStage();
-      };
+      return mountMotionStage(ref);
     },
     // Runs on hydration and whenever isFlipped changes.
     syncFaces(): void {
