@@ -9,10 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive_Blocks\Tests\Integration;
 
-use Aggressive_Blocks\Update\Package_Verifier;
 use Aggressive_Blocks\Update\Plugin_Updates;
-use Aggressive_Blocks\Update\Release_Repository;
-use Aggressive_Blocks\Update\Update_Http_Client;
 use WP_UnitTestCase;
 
 /**
@@ -78,19 +75,53 @@ class Updater_Guard_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A checkout registers no updater hook at all.
+	 * The actual checkout disables updates by default.
 	 *
 	 * @return void
 	 */
-	public function test_a_checkout_registers_no_hooks(): void {
-		$updates = $this->updater();
-		$updates->init();
-
+	public function test_a_checkout_disables_updates_by_default(): void {
 		$this->assertFalse( Plugin_Updates::is_enabled() );
-		$this->assertFalse( has_filter( 'update_plugins_github.com', array( $updates, 'update' ) ) );
-		$this->assertFalse( has_filter( 'upgrader_pre_download', array( $updates, 'verify_download' ) ) );
-		$this->assertFalse( has_filter( 'plugins_api', array( $updates, 'plugin_information' ) ) );
-		$this->assertFalse( has_action( 'upgrader_process_complete', array( $updates, 'clear_after_update' ) ) );
+	}
+
+	/**
+	 * WordPress cannot see or download a stale update for this checkout.
+	 *
+	 * @return void
+	 */
+	public function test_checkout_hides_cached_offer_and_blocks_update_download(): void {
+		$plugin  = plugin_basename( AGGRESSIVE_BLOCKS_FILE );
+		$package = 'https://github.com/TheAggressive/Aggressive-Blocks/releases/download/v9.0.0/aggressive-blocks-9.0.0.zip';
+		$other   = 'other/other.php';
+
+		set_site_transient(
+			'update_plugins',
+			(object) array(
+				'response' => array(
+					$plugin => (object) array( 'package' => $package ),
+					$other  => (object) array( 'package' => 'https://example.org/other.zip' ),
+				),
+			)
+		);
+
+		try {
+			$visible = get_site_transient( 'update_plugins' );
+			$this->assertArrayNotHasKey( $plugin, $visible->response );
+			$this->assertArrayHasKey( $other, $visible->response );
+
+			$update = array(
+				'action' => 'update',
+				'type'   => 'plugin',
+				'plugin' => $plugin,
+			);
+			$result = apply_filters( 'upgrader_pre_download', '/tmp/cached-package.zip', $package, null, $update );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggressive_blocks_update_disabled', $result->get_error_code() );
+
+			$update['plugin'] = $other;
+			$this->assertFalse( apply_filters( 'upgrader_pre_download', false, 'https://example.org/other.zip', null, $update ) );
+		} finally {
+			delete_site_transient( 'update_plugins' );
+		}
 	}
 
 	/**
@@ -111,25 +142,50 @@ class Updater_Guard_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The filter can turn it on for someone who knows why, and then every
-	 * hook is registered.
+	 * Site code can change the policy after plugin bootstrap.
 	 *
 	 * @return void
 	 */
-	public function test_the_filter_enables_every_hook(): void {
+	public function test_update_callbacks_honor_a_late_opt_out(): void {
+		$plugin     = plugin_basename( AGGRESSIVE_BLOCKS_FILE );
+		$package    = Plugin_Updates::UPDATE_URI . '/releases/download/v9.0.0/aggressive-blocks-9.0.0.zip';
+		$http_calls = 0;
+		$block_http = static function () use ( &$http_calls ): \WP_Error {
+			++$http_calls;
+			return new \WP_Error( 'unexpected_http_request' );
+		};
+
+		add_filter( 'pre_http_request', $block_http );
 		add_filter( 'aggressive_blocks_enable_updates', '__return_true' );
-		$updates = $this->updater();
-		$updates->init();
+		set_site_transient( 'update_plugins', (object) array( 'response' => array( $plugin => (object) array( 'package' => $package ) ) ) );
 
-		$this->assertSame( 10, has_filter( 'update_plugins_github.com', array( $updates, 'update' ) ) );
-		$this->assertSame( PHP_INT_MAX, has_filter( 'upgrader_pre_download', array( $updates, 'verify_download' ) ) );
-		$this->assertSame( 10, has_filter( 'plugins_api', array( $updates, 'plugin_information' ) ) );
-		$this->assertSame( 10, has_action( 'upgrader_process_complete', array( $updates, 'clear_after_update' ) ) );
+		try {
+			$this->assertArrayHasKey( $plugin, get_site_transient( 'update_plugins' )->response );
 
-		remove_filter( 'update_plugins_github.com', array( $updates, 'update' ) );
-		remove_filter( 'upgrader_pre_download', array( $updates, 'verify_download' ), PHP_INT_MAX );
-		remove_filter( 'plugins_api', array( $updates, 'plugin_information' ) );
-		remove_action( 'upgrader_process_complete', array( $updates, 'clear_after_update' ) );
+			add_filter( 'aggressive_blocks_enable_updates', '__return_false', 20 );
+			$this->assertArrayNotHasKey( $plugin, get_site_transient( 'update_plugins' )->response );
+			$this->assertFalse( apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => Plugin_Updates::UPDATE_URI ), $plugin ) );
+			$this->assertFalse( apply_filters( 'plugins_api', false, 'plugin_information', (object) array( 'slug' => 'aggressive-blocks' ) ) );
+
+			$action = array(
+				'action' => 'update',
+				'type'   => 'plugin',
+				'plugin' => $plugin,
+			);
+			$result = apply_filters( 'upgrader_pre_download', false, $package, null, $action );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggressive_blocks_update_disabled', $result->get_error_code() );
+
+			$action['action'] = 'install';
+			$this->assertFalse( apply_filters( 'upgrader_pre_download', false, $package, null, $action ) );
+			$this->assertSame( 0, $http_calls );
+
+			remove_filter( 'aggressive_blocks_enable_updates', '__return_false', 20 );
+			$this->assertArrayHasKey( $plugin, get_site_transient( 'update_plugins' )->response );
+		} finally {
+			remove_filter( 'pre_http_request', $block_http );
+			delete_site_transient( 'update_plugins' );
+		}
 	}
 
 	/**
@@ -143,17 +199,5 @@ class Updater_Guard_Test extends WP_UnitTestCase {
 
 		$this->assertSame( Plugin_Updates::UPDATE_URI, $headers['UpdateURI'] );
 		$this->assertSame( 'github.com', wp_parse_url( $headers['UpdateURI'], PHP_URL_HOST ) );
-	}
-
-	/**
-	 * A real updater with real collaborators.
-	 *
-	 * @return Plugin_Updates
-	 */
-	private function updater(): Plugin_Updates {
-		$http     = new Update_Http_Client();
-		$releases = new Release_Repository( $http );
-
-		return new Plugin_Updates( $releases, new Package_Verifier( $releases, $http ) );
 	}
 }

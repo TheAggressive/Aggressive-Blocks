@@ -13,11 +13,12 @@
  * framework could also style.
  *
  * @var array<string, mixed> $attributes Block attributes.
- * @var string               $content    Block default content.
  * @var WP_Block             $block      Block instance.
  *
  * @package Aggressive_Blocks
  */
+
+use Aggressive_Blocks\Blocks\Inner_Block_Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -376,11 +377,13 @@ echo '<div class="aa-motion-stage"><div class="' . esc_attr( $aos_inner_class ) 
 
 if ( $use_sequence ) {
 	$aos_sequence_count = count( $aos_sequence );
-	$aos_inner_blocks   = $block->parsed_block['innerBlocks'] ?? array();
-	$aos_inner_total    = count( $aos_inner_blocks );
+	$aos_inner_total    = count( $block->inner_blocks );
 	$child_index        = 0;
 
-	foreach ( $aos_inner_blocks as $inner_block ) {
+	foreach ( $block->inner_blocks as $inner_block ) {
+		if ( ! $inner_block instanceof WP_Block ) {
+			continue;
+		}
 		$sequence_item = $aos_sequence[ $child_index % $aos_sequence_count ];
 		$item_type     = $sequence_item['animation'];
 
@@ -399,12 +402,23 @@ if ( $use_sequence ) {
 		}
 		$item_style = $aos_declarations( $item_vars ) . $aos_child_delay( $child_index, $aos_inner_total );
 
-		echo aggressive_blocks_trusted_html( $aos_mark_sequence_child( render_block( $inner_block ), $item_attrs, $item_style ) );
-
+		echo aggressive_blocks_trusted_html( $aos_mark_sequence_child( Inner_Block_Renderer::render( $block, $inner_block ), $item_attrs, $item_style ) );
 		++$child_index;
 	}
 } else {
-	echo aggressive_blocks_trusted_html( $aos_stagger ? $aos_stagger_content( $content ) : $content );
+	$aos_content = '';
+	$child_index = 0;
+	foreach ( $block->inner_content as $chunk ) {
+		if ( is_string( $chunk ) ) {
+			$aos_content .= $chunk;
+			continue;
+		}
+		$inner_block = $block->inner_blocks[ $child_index++ ];
+		if ( $inner_block instanceof WP_Block ) {
+			$aos_content .= Inner_Block_Renderer::render( $block, $inner_block );
+		}
+	}
+	echo aggressive_blocks_trusted_html( $aos_stagger ? $aos_stagger_content( $aos_content ) : $aos_content );
 }
 
 echo '</div></div></div>';

@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: aggressive-blocks.php
-#: includes/Update/class-plugin-updates.php:232
+#: includes/Update/class-plugin-updates.php:279
 msgid "Reusable Gutenberg blocks extracted from Aggressive Apparel."
 msgstr ""
 
@@ -311,11 +311,15 @@ msgstr ""
 msgid "The Aggressive Blocks update failed its SHA-256 integrity check, so it was not installed."
 msgstr ""
 
-#: includes/Update/class-plugin-updates.php:234
+#: includes/Update/class-plugin-updates.php:239
+msgid "Aggressive Blocks updates are disabled on this installation."
+msgstr ""
+
+#: includes/Update/class-plugin-updates.php:281
 msgid "Reusable Gutenberg blocks extracted from Aggressive Apparel. Updates come from verified GitHub releases."
 msgstr ""
 
-#: includes/Update/class-plugin-updates.php:238
+#: includes/Update/class-plugin-updates.php:285
 msgid "No release notes were published."
 msgstr ""
 
@@ -327,51 +331,51 @@ msgstr ""
 msgid "Flip card"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:300
+#: src/blocks-interactivity/hero-carousel/render.php:316
 msgid "Hero slideshow"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:318
+#: src/blocks-interactivity/hero-carousel/render.php:334
 msgid "Play slideshow"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:319
-#: src/blocks-interactivity/hero-carousel/render.php:613
+#: src/blocks-interactivity/hero-carousel/render.php:335
+#: src/blocks-interactivity/hero-carousel/render.php:629
 msgid "Pause slideshow"
 msgstr ""
 
 #. translators: 1: current slide number, 2: total slide count. Announced by screen readers.
-#: src/blocks-interactivity/hero-carousel/render.php:321
+#: src/blocks-interactivity/hero-carousel/render.php:337
 #: src/blocks-interactivity/horizontal-scroll/render.php:125
 #, php-format
 msgid "Slide %1$s of %2$s"
 msgstr ""
 
 #. translators: 1: current slide number, 2: total slide count.
-#: src/blocks-interactivity/hero-carousel/render.php:529
+#: src/blocks-interactivity/hero-carousel/render.php:545
 #: src/blocks-interactivity/horizontal-scroll/render.php:127
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:548
+#: src/blocks-interactivity/hero-carousel/render.php:564
 #: src/blocks-interactivity/horizontal-scroll/render.php:164
 #: build/blocks-interactivity/horizontal-scroll/index.js:1
 msgid "Previous slide"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:565
+#: src/blocks-interactivity/hero-carousel/render.php:581
 #: src/blocks-interactivity/horizontal-scroll/render.php:179
 #: build/blocks-interactivity/horizontal-scroll/index.js:1
 msgid "Next slide"
 msgstr ""
 
-#: src/blocks-interactivity/hero-carousel/render.php:587
+#: src/blocks-interactivity/hero-carousel/render.php:603
 msgid "Choose slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: src/blocks-interactivity/hero-carousel/render.php:593
+#: src/blocks-interactivity/hero-carousel/render.php:609
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
