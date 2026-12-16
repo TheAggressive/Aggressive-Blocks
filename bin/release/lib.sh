@@ -6,6 +6,9 @@
 AA_PLUGIN_SLUG='aggressive-blocks'
 
 # shellcheck disable=SC2034
+AA_UPDATE_SMOKE_FIXTURE_VERSION='0.0.1'
+
+# shellcheck disable=SC2034
 AA_PACKAGE_INCLUDE=(
 	'aggressive-blocks.php'
 	'readme.txt'
@@ -85,6 +88,13 @@ AA_PACKAGE_FORBIDDEN=(
 	'phpstan.neon'
 	'playwright.config.ts'
 )
+
+aa_require_github_actions_for_release() {
+	if [[ -n "$1" && "${GITHUB_ACTIONS:-}" != true ]]; then
+		echo 'Release packages are built by GitHub Actions. Omit the release version to build a local test package.' >&2
+		return 2
+	fi
+}
 
 aa_plugin_header_version() {
 	local file="${1:?}"

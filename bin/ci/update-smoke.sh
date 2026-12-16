@@ -27,26 +27,28 @@ fi
 
 bash "${SCRIPT_DIR}/wait-for-release.sh" "${RELEASE}"
 
-OLD_VERSION='0.0.1'
+# shellcheck source=../release/lib.sh
+source "${REPO_ROOT}/bin/release/lib.sh"
+OLD_VERSION="${AA_UPDATE_SMOKE_FIXTURE_VERSION}"
 PLUGIN='aggressive-blocks/aggressive-blocks.php'
 
 # shellcheck source=bin/ci/lib/native-wp.sh
 source "${SCRIPT_DIR}/lib/native-wp.sh"
 
-# The package script writes its ZIP to the repository root.
-bash bin/release/package.sh "${OLD_VERSION}"
-old_package="${REPO_ROOT}/aggressive-blocks-${OLD_VERSION}.zip"
+fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/ab-update-smoke.XXXXXX")"
+cleanup() {
+	rm -rf "${fixture_dir}"
+	native_wp_cleanup
+}
+trap cleanup EXIT
+
+old_package="${fixture_dir}/aggressive-blocks-update-smoke.zip"
+bash bin/release/package.sh --update-smoke-fixture "${old_package}"
 
 wp_version="$(node -p 'require("./bin/ci/artifact/.wp-env.json").core.match(/wordpress-(.+)\.zip$/)[1]')"
 native_wp_init update-smoke "${wp_version}" "${AB_UPDATE_SMOKE_PORT:-9990}"
 WP_CLI_CACHE_DIR="${NATIVE_ROOT}/wp-cli-cache"
 export WP_CLI_CACHE_DIR
-
-cleanup() {
-	rm -f "${old_package}"
-	native_wp_cleanup
-}
-trap cleanup EXIT
 
 native_wp_install "${old_package}"
 mu_plugins="${NATIVE_WP_DIR}/wp-content/mu-plugins"

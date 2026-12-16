@@ -61,7 +61,7 @@ Documentation-only and translation-only diffs skip expensive lanes. The summary 
 | Checkout smoke (Docker) | `pnpm ci:e2e:smoke` |
 | Full isolated E2E (Docker) | `pnpm ci:e2e` |
 | E2E against the Studio site | `pnpm test:e2e:studio` |
-| ZIP + verify | `pnpm ci:package` |
+| Build and verify a local test ZIP | `pnpm ci:package` |
 | ZIP install proof | `pnpm ci:artifact` |
 | Declared WordPress/PHP floor | `pnpm ci:floor` |
 | Screenshot and page-speed regression | `pnpm ci:visual` (`AB_VISUAL_UPDATE=1` rewrites the baselines) |
@@ -176,6 +176,8 @@ Merging to `main` does not publish. A release is an explicit `workflow_dispatch`
 Release planning is semantic-release's commit analyzer: `feat` plans a minor, `fix` and `perf` a patch, and a breaking change a major. A commit scoped `(ci)` never plans a release, whatever its type, because it changes nothing in the ZIP; `bin/release/release-rules.test.mjs` runs `.releaserc.json` through the analyzer to hold that. Other maintenance uses `chore`, `ci`, `test`, or `docs`, which never release.
 
 The release tags the commit the run tested, attests the ZIP, and publishes the conventional-commit notes that release planning generated (Features, Bug Fixes, and any breaking changes).
+
+GitHub Actions builds the versioned ZIP and checksum for releases and release recovery. Local `pnpm ci:package` builds `aggressive-blocks.zip` for testing.
 
 The plugin declares its version in three places: the plugin header (what WordPress reads), the `AGGRESSIVE_BLOCKS_VERSION` constant (what the code reads), and the readme's `Stable tag`. Packaging stamps the release version into all three in the ZIP (`aa_stamp_version` in `bin/release/lib.sh`), and package verification fails unless they agree with each other and with the release.
 

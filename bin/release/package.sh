@@ -12,17 +12,21 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "${REPO_ROOT}"
 
 VERSION="${1:-}"
-if [[ -n "${VERSION}" && ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-	echo "Invalid release version '${VERSION}'." >&2
-	exit 2
-fi
-
-if [[ -n "${VERSION}" ]]; then
-	OUT_NAME="${AA_PLUGIN_SLUG}-${VERSION}.zip"
+if [[ "${VERSION}" == --update-smoke-fixture ]]; then
+	VERSION="${AA_UPDATE_SMOKE_FIXTURE_VERSION}"
+	OUT_ZIP="${2:?An absolute output path is required for the update smoke fixture.}"
+	if [[ "${OUT_ZIP}" != /*/aggressive-blocks-update-smoke.zip ]]; then
+		echo 'The update smoke fixture must use an absolute path ending in aggressive-blocks-update-smoke.zip.' >&2
+		exit 2
+	fi
 else
-	OUT_NAME="${AA_PLUGIN_SLUG}.zip"
+	if [[ -n "${VERSION}" && ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+		echo "Invalid release version '${VERSION}'." >&2
+		exit 2
+	fi
+	aa_require_github_actions_for_release "${VERSION}"
+	OUT_ZIP="${REPO_ROOT}/${AA_PLUGIN_SLUG}${VERSION:+-${VERSION}}.zip"
 fi
-OUT_ZIP="${REPO_ROOT}/${OUT_NAME}"
 
 if [[ ! -d "${REPO_ROOT}/build" ]]; then
 	echo "build/ is missing. Run: pnpm ci:build" >&2
