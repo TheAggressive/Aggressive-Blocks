@@ -131,8 +131,6 @@
     "i18n:sync": "bash bin/i18n/sync.sh",
     "i18n:compile": "bash bin/i18n/compile.sh",
     "i18n:check": "pnpm build && bash bin/i18n/check.sh && node bin/i18n/check-script-coverage.mjs",
-    "plugin-zip": "wp-scripts plugin-zip",
-    "package": "pnpm run build && bash bin/package.sh",
     "prepare": "husky",
     "qa": "bash bin/ci/node.sh qa:local:pinned",
     "qa:local:pinned": "bash bin/ci/verify.sh",

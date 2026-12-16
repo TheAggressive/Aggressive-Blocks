@@ -6,6 +6,12 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+# shellcheck source=../release/lib.sh
+source "${REPO_ROOT}/bin/release/lib.sh"
+
+release_version="${AA_RELEASE_VERSION:-}"
+aa_require_github_actions_for_release "${release_version}"
+
 TOOL_DIR="${REPO_ROOT}/.cache/ci"
 WP_CLI_PATH="${TOOL_DIR}/wp"
 PLUGIN_CWD="wp-content/plugins/aggressive-blocks"
@@ -29,7 +35,6 @@ bash "${SCRIPT_DIR}/wp-env.sh" run cli \
 	-- bash -c 'PATH="$PWD/bin/ci:$PATH" bash bin/i18n/compile.sh'
 
 cd "${REPO_ROOT}"
-release_version="${AA_RELEASE_VERSION:-}"
 if [[ -n "${release_version}" ]]; then
 	package_name="aggressive-blocks-${release_version}.zip"
 else
