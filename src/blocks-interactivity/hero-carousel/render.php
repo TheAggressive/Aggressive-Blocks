@@ -11,13 +11,14 @@
  * for LCP while later images are loaded when the visitor can see them.
  *
  * @var array    $attributes Block attributes.
- * @var string   $content    InnerBlocks HTML (unused — slides render individually).
  * @var WP_Block $block      Block instance.
  *
  * @package Aggressive_Blocks
  */
 
 declare(strict_types=1);
+
+use Aggressive_Blocks\Blocks\Inner_Block_Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -235,14 +236,13 @@ $hero_in_window = static function ( array $attrs, DateTimeImmutable $now ): bool
 
 // Collect the cover inner blocks (skipping any outside their schedule) so we
 // can wrap each rendered slide.
-$hero_inner_blocks = $block->parsed_block['innerBlocks'] ?? array();
-$hero_now          = current_datetime();
-$hero_slides       = array();
-foreach ( $hero_inner_blocks as $hero_inner_block ) {
-	if ( 'core/cover' !== ( $hero_inner_block['blockName'] ?? '' ) ) {
+$hero_now    = current_datetime();
+$hero_slides = array();
+foreach ( $block->inner_blocks as $hero_inner_block ) {
+	if ( ! $hero_inner_block instanceof WP_Block || 'core/cover' !== $hero_inner_block->name ) {
 		continue;
 	}
-	if ( ! $hero_in_window( $hero_inner_block['attrs'] ?? array(), $hero_now ) ) {
+	if ( ! $hero_in_window( $hero_inner_block->parsed_block['attrs'] ?? array(), $hero_now ) ) {
 		continue;
 	}
 	$hero_slides[] = $hero_inner_block;
@@ -292,6 +292,22 @@ foreach ( $hero_color_vars as $hero_attr_key => $hero_css_var ) {
 		$hero_style_parts[] = sprintf( '%s: %s;', $hero_css_var, esc_attr( $hero_color ) );
 	}
 }
+
+// Initialize the slide bindings before WordPress processes them on the server.
+$hero_is_active   = static function (): bool {
+	$context = wp_interactivity_get_context();
+	return ( $context['slideIndex'] ?? -1 ) === ( $context['activeIndex'] ?? 0 );
+};
+$hero_slide_inert = static fn(): bool => 'slide' !== ( wp_interactivity_get_context()['transition'] ?? 'slide' ) && ! $hero_is_active();
+wp_interactivity_state(
+	'aggressive-blocks/hero-carousel',
+	array(
+		'isActiveSlide'   => $hero_is_active,
+		'slideInert'      => $hero_slide_inert,
+		'ariaHiddenSlide' => static fn(): string => $hero_slide_inert() ? 'true' : 'false',
+		'slideTabindex'   => static fn(): string => $hero_slide_inert() ? '-1' : '0',
+	)
+);
 
 $hero_wrapper_attrs = array(
 	'class'                => implode( ' ', $hero_root_classes ),
@@ -500,7 +516,7 @@ $hero_slide_thumb = static function ( array $cover_attrs ) use ( $hero_css_color
 				$hero_variant = $hero_motion_variant_for( $hero_motion_mode, $hero_index, $hero_motion_variants );
 				// Per-slide override (from the Cover's "Hero Slide" panel) wins
 				// over the carousel-level background motion when set.
-				$hero_slide_attrs  = $hero_slide_block['attrs'] ?? array();
+				$hero_slide_attrs  = $hero_slide_block->parsed_block['attrs'] ?? array();
 				$hero_slide_motion = $hero_slide_attrs['aaHeroMotion']
 					?? $hero_slide_attrs['aaHeroKenBurns']
 					?? '';
@@ -512,7 +528,7 @@ $hero_slide_thumb = static function ( array $cover_attrs ) use ( $hero_css_color
 				if ( null !== $hero_variant ) {
 					$hero_slide_classes[] = 'aa-hero__slide--motion-' . $hero_variant;
 				}
-				$hero_slide_html = render_block( $hero_slide_block );
+				$hero_slide_html = Inner_Block_Renderer::render( $block, $hero_slide_block );
 				$hero_slide_html = $hero_tune_images( $hero_slide_html, 0 === $hero_index, $hero_slide_attrs, 'slide' !== $hero_transition );
 
 				// Pre-hydration a11y for stacked modes: only slide 1 is reachable.
@@ -599,7 +615,7 @@ $hero_slide_thumb = static function ( array $cover_attrs ) use ( $hero_css_color
 								<?php if ( 'numbers' === $hero_pagination ) : ?>
 									<span class="aa-hero__dot-number"><?php echo (int) ( $hero_dot + 1 ); ?></span>
 								<?php elseif ( 'thumbnails' === $hero_pagination ) : ?>
-									<?php echo aggressive_blocks_trusted_html( $hero_slide_thumb( $hero_slides[ $hero_dot ]['attrs'] ?? array() ) ); ?>
+									<?php echo aggressive_blocks_trusted_html( $hero_slide_thumb( $hero_slides[ $hero_dot ]->parsed_block['attrs'] ?? array() ) ); ?>
 								<?php endif; ?>
 							</button>
 						<?php endfor; ?>

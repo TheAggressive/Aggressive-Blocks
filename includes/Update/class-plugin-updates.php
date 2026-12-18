@@ -56,7 +56,7 @@ final class Plugin_Updates {
 	}
 
 	/**
-	 * Build the updater and hook it when it may run.
+	 * Build the updater and register its WordPress callbacks.
 	 *
 	 * @return void
 	 */
@@ -108,8 +108,8 @@ final class Plugin_Updates {
 		/**
 		 * Filters whether the GitHub updater is active.
 		 *
-		 * Returning false unhooks it entirely: no update is looked up or
-		 * offered, and no package can be installed over this plugin.
+		 * Returning false disables release lookups and blocks any update
+		 * already offered by WordPress.
 		 *
 		 * @param bool   $enabled           Whether the updater may run.
 		 * @param bool   $is_checkout       Whether the plugin root is a checkout.
@@ -126,24 +126,37 @@ final class Plugin_Updates {
 	}
 
 	/**
-	 * Attach the updater's hooks when it may run.
-	 *
-	 * Nothing is hooked otherwise, rather than each callback returning early,
-	 * so no path can verify and hand WordPress a package for a directory this
-	 * must never overwrite.
+	 * Register callbacks that check the policy after site code has loaded.
 	 *
 	 * @return void
 	 */
 	public function init(): void {
-		if ( ! self::is_enabled() ) {
-			return;
-		}
-
 		add_filter( 'update_plugins_github.com', array( $this, 'update' ), 10, 3 );
 		add_filter( 'plugins_api', array( $this, 'plugin_information' ), 10, 3 );
+		add_filter( 'site_transient_update_plugins', array( $this, 'hide_cached_update' ), PHP_INT_MAX );
 		// Last, so the file it verifies is the file WordPress installs.
-		add_filter( 'upgrader_pre_download', array( $this, 'verify_download' ), PHP_INT_MAX, 2 );
+		add_filter( 'upgrader_pre_download', array( $this, 'verify_download' ), PHP_INT_MAX, 4 );
 		add_action( 'upgrader_process_complete', array( $this, 'clear_after_update' ), 10, 2 );
+	}
+
+	/**
+	 * Remove this plugin's stale offer from the update data WordPress reads.
+	 *
+	 * @param mixed $updates Cached update data.
+	 * @return mixed
+	 */
+	public function hide_cached_update( $updates ) {
+		$plugin = plugin_basename( AGGRESSIVE_BLOCKS_FILE );
+		if (
+			is_object( $updates )
+			&& is_array( $updates->response ?? null )
+			&& isset( $updates->response[ $plugin ] )
+			&& ! self::is_enabled()
+		) {
+			$updates = clone $updates;
+			unset( $updates->response[ $plugin ] );
+		}
+		return $updates;
 	}
 
 	/**
@@ -158,7 +171,11 @@ final class Plugin_Updates {
 	 * @return mixed
 	 */
 	public function update( $update, array $plugin_data, string $plugin_file ) {
-		if ( plugin_basename( AGGRESSIVE_BLOCKS_FILE ) !== $plugin_file || self::UPDATE_URI !== ( $plugin_data['UpdateURI'] ?? null ) ) {
+		if (
+			plugin_basename( AGGRESSIVE_BLOCKS_FILE ) !== $plugin_file
+			|| self::UPDATE_URI !== ( $plugin_data['UpdateURI'] ?? null )
+			|| ! self::is_enabled()
+		) {
 			return $update;
 		}
 
@@ -188,14 +205,39 @@ final class Plugin_Updates {
 	}
 
 	/**
-	 * Verify our package before WordPress installs it.
+	 * Verify the release package or block WordPress from installing a cached update.
 	 *
-	 * @param false|\WP_Error|string $reply   Result of earlier callbacks.
-	 * @param mixed                  $package Package URL.
+	 * @param false|\WP_Error|string $reply      Result of earlier callbacks.
+	 * @param mixed                  $package    Package URL.
+	 * @param mixed                  $upgrader   Core upgrader.
+	 * @param array<string, mixed>   $hook_extra Update action data.
 	 * @return false|\WP_Error|string
 	 */
-	public function verify_download( $reply, $package ) {
-		return $this->packages->verify_download( $reply, $package );
+	public function verify_download( $reply, $package, $upgrader = null, array $hook_extra = array() ) {
+		unset( $upgrader );
+		$is_update = 'update' === ( $hook_extra['action'] ?? null )
+			&& 'plugin' === ( $hook_extra['type'] ?? null )
+			&& plugin_basename( AGGRESSIVE_BLOCKS_FILE ) === ( $hook_extra['plugin'] ?? null );
+
+		if (
+			is_wp_error( $reply )
+			|| ( ! $is_update && ! ( is_string( $package ) && $this->releases->is_allowed_package_url( $package ) ) )
+		) {
+			return $reply;
+		}
+
+		if ( self::is_enabled() ) {
+			return $this->packages->verify_download( $reply, $package );
+		}
+
+		if ( ! $is_update ) {
+			return $reply;
+		}
+
+		return new \WP_Error(
+			'aggressive_blocks_update_disabled',
+			__( 'Aggressive Blocks updates are disabled on this installation.', 'aggressive-blocks' )
+		);
 	}
 
 	/**
@@ -207,7 +249,12 @@ final class Plugin_Updates {
 	 * @return mixed
 	 */
 	public function plugin_information( $result, string $action, $args ) {
-		if ( 'plugin_information' !== $action || ! is_object( $args ) || self::SLUG !== ( $args->slug ?? null ) ) {
+		if (
+			'plugin_information' !== $action
+			|| ! is_object( $args )
+			|| self::SLUG !== ( $args->slug ?? null )
+			|| ! self::is_enabled()
+		) {
 			return $result;
 		}
 
@@ -259,6 +306,7 @@ final class Plugin_Updates {
 			|| 'plugin' !== ( $options['type'] ?? null )
 			|| ! is_array( $plugins )
 			|| ! in_array( plugin_basename( AGGRESSIVE_BLOCKS_FILE ), $plugins, true )
+			|| ! self::is_enabled()
 		) {
 			return;
 		}

@@ -119,6 +119,87 @@ class Block_Render_Smoke_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The animation wrappers keep inherited block context and render each visible child once.
+	 *
+	 * @dataProvider nested_render_cases
+	 * @param string $markup       Block markup to render.
+	 * @param string $wrapper      Expected parent of the rendered child.
+	 * @param string $motion_class Expected animation container class.
+	 * @return void
+	 */
+	public function test_animated_children_render_once_with_context( string $markup, string $wrapper, string $motion_class ): void {
+		$contexts = array();
+		$parents  = array();
+		register_block_type(
+			'aggressive-blocks-test/context',
+			array(
+				'attributes'       => array( 'title' => array( 'type' => 'string' ) ),
+				'provides_context' => array( 'aggressive-blocks-test/title' => 'title' ),
+			)
+		);
+		register_block_type(
+			'aggressive-blocks-test/child',
+			array(
+				'uses_context'    => array( 'aggressive-blocks-test/title' ),
+				'render_callback' => static function ( $attributes, $content, $block ) use ( &$contexts ): string {
+					unset( $attributes, $content );
+					$title      = $block->context['aggressive-blocks-test/title'] ?? '';
+					$contexts[] = $title;
+					return '<p>' . esc_html( $title ) . '</p>';
+				},
+			)
+		);
+		$record_parent = static function ( $data, $source, $parent ) use ( &$parents ) {
+			unset( $source );
+			if ( 'aggressive-blocks-test/child' === $data['blockName'] ) {
+				$parents[] = $parent ? $parent->name : null;
+			}
+			return $data;
+		};
+		add_filter( 'render_block_data', $record_parent, 10, 3 );
+		try {
+			$html = do_blocks( '<!-- wp:aggressive-blocks-test/context {"title":"Inherited title"} -->' . $markup . '<!-- /wp:aggressive-blocks-test/context -->' );
+
+			$this->assertSame( array( 'Inherited title' ), $contexts );
+			$this->assertSame( array( $wrapper ), $parents );
+			$this->assertStringContainsString( 'Inherited title</p>', $html );
+			$this->assertStringContainsString( $motion_class, $html );
+		} finally {
+			remove_filter( 'render_block_data', $record_parent, 10 );
+			unregister_block_type( 'aggressive-blocks-test/child' );
+			unregister_block_type( 'aggressive-blocks-test/context' );
+		}
+	}
+
+	/**
+	 * Include an expired Cover so the carousel must skip rendering its child.
+	 *
+	 * @return array<string, array{string, string, string}>
+	 */
+	public function nested_render_cases(): array {
+		$child = '<!-- wp:aggressive-blocks-test/child /-->';
+		$cover = '<!-- wp:cover%s --><div class="wp-block-cover"><div class="wp-block-cover__inner-container">' . $child . '</div></div><!-- /wp:cover -->';
+
+		return array(
+			'carousel'         => array(
+				'<!-- wp:aggressive-blocks/hero-carousel -->' . sprintf( $cover, ' {"aaHeroEnd":"2000-01-01T00:00"}' ) . sprintf( $cover, ' {"aaHeroMotion":"zoom-in"}' ) . '<!-- /wp:aggressive-blocks/hero-carousel -->',
+				'core/cover',
+				'aa-hero__slide--motion-zoom-in',
+			),
+			'animate group'    => array(
+				'<!-- wp:aggressive-blocks/animate-on-scroll -->' . $child . '<!-- /wp:aggressive-blocks/animate-on-scroll -->',
+				'aggressive-blocks/animate-on-scroll',
+				'data-animate-type="fade"',
+			),
+			'animate sequence' => array(
+				'<!-- wp:aggressive-blocks/animate-on-scroll {"useSequence":true,"animationSequence":[{"animation":"bounce"}]} -->' . $child . '<!-- /wp:aggressive-blocks/animate-on-scroll -->',
+				'aggressive-blocks/animate-on-scroll',
+				'data-animate-sequence-type="bounce"',
+			),
+		);
+	}
+
+	/**
 	 * A single Cover slide for hero carousel render tests.
 	 *
 	 * @param array<string, mixed> $attrs Cover attributes.
@@ -158,8 +239,24 @@ class Block_Render_Smoke_Test extends WP_UnitTestCase {
 	 * @return string[]
 	 */
 	private function hero_slide_tags( string $html ): array {
-		preg_match_all( '/<div\s+class="aa-hero__slide[^"]*"[^>]*>/', $html, $matches );
+		preg_match_all( '/<div\b(?=[^>]*\sclass="(?:[^"]*\s)?aa-hero__slide(?:\s|"))[^>]*>/', $html, $matches );
 		return $matches[0];
+	}
+
+	/**
+	 * The server must keep the initial stacked slide visible and keyboard reachable.
+	 *
+	 * @return void
+	 */
+	public function test_hero_carousel_initial_slide_is_active_in_server_markup(): void {
+		$html   = $this->render( 'hero-carousel', array( 'transition' => 'crossfade' ), array( $this->hero_slide(), $this->hero_slide() ) );
+		$slides = $this->hero_slide_tags( $html );
+
+		$this->assertCount( 2, $slides );
+		$this->assertStringContainsString( 'aa-hero__slide is-active', $slides[0] );
+		$this->assertStringContainsString( 'tabindex="0"', $slides[0] );
+		$this->assertStringContainsString( 'aria-hidden="true"', $slides[1] );
+		$this->assertStringContainsString( 'tabindex="-1"', $slides[1] );
 	}
 
 	/**

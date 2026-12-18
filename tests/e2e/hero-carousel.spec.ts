@@ -90,6 +90,26 @@ test.describe('Hero Carousel — front end', () => {
   });
 
   test(
+    'keeps the first slide visible before the view module loads',
+    { tag: '@webkit' },
+    async ({ page }) => {
+      const { id, url } = await publishCarousel(page, {
+        transition: 'fade',
+        autoplay: false,
+      });
+      pageId = id;
+      await page.route(/hero-carousel\/view\.js/, route => route.abort());
+      await page.goto(url);
+
+      const slides = page.locator('.aa-hero__slide');
+      await expect(slides.first()).toHaveCSS('opacity', '1');
+      await expect(slides.first()).toHaveAttribute('tabindex', '0');
+      await expect(slides.nth(1)).toHaveCSS('opacity', '0');
+      await expect(slides.nth(1)).toHaveAttribute('aria-hidden', 'true');
+    }
+  );
+
+  test(
     'loads the first cover before prefetching one stacked slide and fetches the selected cover',
     { tag: '@webkit' },
     async ({ page, baseURL }) => {

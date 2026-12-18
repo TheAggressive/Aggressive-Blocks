@@ -59,6 +59,8 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
+		add_filter( 'aggressive_blocks_enable_updates', '__return_true' );
+
 		$http           = new Update_Http_Client();
 		$this->releases = new Release_Repository( $http );
 		$this->packages = new Package_Verifier( $this->releases, $http );
@@ -74,6 +76,7 @@ class Plugin_Updates_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
+		remove_filter( 'aggressive_blocks_enable_updates', '__return_true' );
 		remove_all_filters( 'pre_http_request' );
 		$this->releases->flush();
 		$this->packages->flush();
