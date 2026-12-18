@@ -28,6 +28,9 @@ class Blocks {
 		'build/blocks-interactivity',
 	);
 
+	/** Blocks whose templates render their own children. */
+	private const CUSTOM_INNER_RENDERERS = array( 'animate-on-scroll', 'hero-carousel' );
+
 	/**
 	 * Canonical block namespace prefix.
 	 */
@@ -80,7 +83,8 @@ class Blocks {
 	 * @return void
 	 */
 	private static function register_metadata_collection(): void {
-		if ( ! function_exists( 'wp_register_block_metadata_collection' ) ) {
+		// The development watcher updates block.json independently of the manifest.
+		if ( is_dir( AGGRESSIVE_BLOCKS_DIR . 'src' ) || ! function_exists( 'wp_register_block_metadata_collection' ) ) {
 			return;
 		}
 
@@ -144,7 +148,10 @@ class Blocks {
 			}
 
 			try {
-				$block_type = register_block_type_from_metadata( $block_location );
+				$args       = in_array( basename( $block_location ), self::CUSTOM_INNER_RENDERERS, true )
+					? array( 'skip_inner_blocks' => true )
+					: array();
+				$block_type = register_block_type_from_metadata( $block_location, $args );
 				if ( $block_type instanceof \WP_Block_Type ) {
 					self::set_block_script_translations( $block_type );
 				}

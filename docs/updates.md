@@ -34,13 +34,13 @@ Each request goes through `wp_safe_remote_get()` with a 3-second timeout, three 
 
 ## When it is off
 
-`Plugin_Updates::is_enabled()` registers no hooks at all (no lookups, no offer, no package verification) when any of these is true:
+The updater skips release lookups, hides any previously cached update offer, and blocks attempts to install that update when any of these is true.
 
 * **The plugin is a git checkout.** `.git` exists in the plugin directory. Installing a release deletes the directory's contents, including uncommitted work and history.
 * **The environment type is `local` or `development`.** Set `WP_ENVIRONMENT_TYPE` accordingly.
 * **WordPress may not modify files.** `DISALLOW_FILE_MODS`, as on WordPress VIP and hosts that deploy code from git. No update could be installed there, so the plugin makes no remote requests at all.
 
-The `aggressive_blocks_enable_updates` filter has the last word. It receives the computed result and the three signals. Return `false` to keep the updater off, for example on a fleet that rolls out releases through its own pipeline.
+The `aggressive_blocks_enable_updates` filter has the last word. The updater evaluates it when WordPress reads update data, checks for releases, or attempts an update. This gives themes time to register the filter during setup. The filter receives the computed result and the three signals. Return `false` to keep the updater off, for example on a fleet that rolls out releases through its own pipeline.
 
 ## How it is tested
 
@@ -54,7 +54,7 @@ The `aggressive_blocks_enable_updates` filter has the last word. It receives the
   - verifying good, tampered, and cache-supplied packages;
   - verifying a previously offered package after a newer release appears
   - escaped release notes and cache clearing.
-* `tests/Integration/Updater_Guard_Test.php` checks the enablement policy for every combination of signals. It also checks that a checkout registers no hooks, and that the header declares the `Update URI`.
+* `tests/Integration/Updater_Guard_Test.php` checks the enablement policy, verifies that a disabled updater hides stale offers and rejects updates for this plugin, and checks the header's `Update URI`.
 * `bin/ci/update-smoke.sh` runs in CI after every release (the `update-smoke` job), against the real GitHub release. It installs the released code as version 0.0.1 on a clean site and requires three outcomes:
   - WordPress offers the new release with its exact package and requirements, and updating installs it;
   - served a wrong checksum, the update is refused;

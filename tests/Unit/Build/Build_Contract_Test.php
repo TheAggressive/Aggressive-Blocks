@@ -69,4 +69,13 @@ class Build_Contract_Test extends TestCase {
 			$this->assertSame( 'aggressive-blocks', $data['textdomain'] ?? '', $file );
 		}
 	}
+
+	/**
+	 * Source installs read fresh block.json files even with a manifest present.
+	 *
+	 * @return void
+	 */
+	public function test_source_install_does_not_register_the_generated_manifest(): void {
+		$this->assertNull( \WP_Block_Metadata_Registry::get_metadata( AGGRESSIVE_BLOCKS_DIR . 'build/blocks/copyright/block.json' ) );
+	}
 }
