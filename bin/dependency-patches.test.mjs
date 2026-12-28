@@ -104,6 +104,17 @@ test('npm-packlist expands and excludes files with both walkers', async () => {
   assert.deepEqual((await packlist({ path: root })).sort(), expected);
 });
 
+test('css-select can traverse elements with the domutils default adapter', () => {
+  const requireCssSelect = createRequire(require.resolve('css-select'));
+  const { Element } = requireCssSelect('domhandler');
+  const { selectOne } = require('css-select');
+  const child = new Element('span', { class: 'label' });
+  const parent = new Element('div', {}, [child]);
+  child.parent = parent;
+
+  assert.equal(selectOne('div > span.label', [parent]), child);
+});
+
 test('SVGO inlines SVG CSS through the updated selector parser', () => {
   const source =
     '<svg xmlns="http://www.w3.org/2000/svg"><style>g>.accent[data-state="active"]{fill:blue}</style>' +
