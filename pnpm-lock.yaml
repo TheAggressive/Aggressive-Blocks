@@ -28,7 +28,7 @@ overrides:
   semver@>=7.0.0 <7.8.6: ^7.8.6
 
 patchedDependencies:
-  '@wordpress/env@12.3.0': f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab
+  '@wordpress/env@12.4.1': f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab
   braces@3.0.3: 91a1016bf711cac28c5f53df95d4315f68c665f550d05ed22e28e2e75bf5874e
   npm-packlist@3.0.0: 9bd44b192e551772ba2c2224f494e4489201d545d4d59d92b27bb63d93bf6981
   sprintf-js@1.0.3: 78d38f71e1d695fb51e60e434dbbfb085c0346d4f23558be0bc90de08f580164
@@ -113,8 +113,8 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/env':
-        specifier: ^12.3.0
-        version: 12.3.0(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)
+        specifier: ^12.4.1
+        version: 12.4.1(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)
       '@wordpress/eslint-plugin':
         specifier: ^27.1.0
         version: 27.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.32)(prettier@3.9.10)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -138,13 +138,13 @@ importers:
         version: 14.2.0(@babel/core@8.0.10)(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))(supports-color@10.2.2)
       '@wordpress/scripts':
         specifier: ^37.3.0
-        version: 37.3.0(ce3ac1781028ffffcb07f8db979000ff)
+        version: 37.3.0(f20b97ed639639686aac9ff1203989a0)
       '@wordpress/stylelint-config':
         specifier: ^26.1.0
         version: 26.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lightningcss@1.33.0)(postcss@8.5.32)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       '@wordpress/ui':
-        specifier: 0.28.0
-        version: 0.28.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.29.1
+        version: 0.29.1(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       babel-jest:
         specifier: 30.5.2
         version: 30.5.2(@babel/core@8.0.10)(supports-color@10.2.2)
@@ -2027,6 +2027,9 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
+  '@isaacs/nonrecursive-glob-match@1.1.9':
+    resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
+
   '@istanbuljs/load-nyc-config@1.1.0':
     resolution: {integrity: sha512-VjeHSlIzpv/NyD3N0YuHfXOPDIixcA1q2ZV98wsMqcYlPmv2n3Yb2lYP9XMElnaFVXg5A7YLTeLu6V84uQDjmQ==}
     engines: {node: '>=8'}
@@ -2614,75 +2617,75 @@ packages:
     resolution: {integrity: sha512-C2Xj8FZ0uHWeCXXqX5B4/gVFQmtSkiuOolzAgutjTfseNOHT3pUjljDZsTSxXFGgio54bCzVFqmEOUrIVk8RDA==}
     engines: {node: '>=20.0.0'}
 
-  '@php-wasm/cli-util@3.1.67':
-    resolution: {integrity: sha512-rJ6KSx9hUEnHc0A03uwwCOMqLVKyPsVkVkCC6YtdLXQ4PeHMC0Gmkqyukkumin77rXlR/zsZVMI9h+SXhrAx2w==}
+  '@php-wasm/cli-util@3.1.71':
+    resolution: {integrity: sha512-lVSRzmvd4OCNa8qAom8yNFpod7gRZDP9vLrcVP8cW2NlAwDGEaF3kDg7frs3ERpAfUMvhvmhzRW1oCGIUQX5SQ==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/logger@3.1.67':
-    resolution: {integrity: sha512-VaMU5OmWcmUGF67wXYHyRfYL/U7/UuMrTAMBpmKcKbkrSfKcA95CwS0xMNA47Jy/Z0vVJw3nJrisuYnv+YMXrg==}
+  '@php-wasm/logger@3.1.71':
+    resolution: {integrity: sha512-mBi0QcikAH2pX9blmHhH0j2HbZDPLBHshU8bcpKyBOzQJd53LlDxu5jCg6j0Fsc4yLE+KJTKG1F+i5MnnaTTcA==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-5-2@3.1.67':
-    resolution: {integrity: sha512-zCrptfy98NXRBr4JfCE2yn7YrdwG5nzQUZSzCJjhYfx71JUBo0TnAhTNDDb+rZQJ5V2w1DOPSgN2GxNNcA9T4w==}
+  '@php-wasm/node-5-2@3.1.71':
+    resolution: {integrity: sha512-oxBSlQVzIQUvv3I7tOh82vlGoT1qZiYTkNbmAr8HM0A4UAIl0YIxWgLY1v7IHJ6TruwtPSUxJyV5mFEfWzbh+g==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-7-4@3.1.67':
-    resolution: {integrity: sha512-NqbwBbpmeO42DgXUrQ07R2vr+o6DVPy/55606mZfShuYIbvOhxrEm3aN/iNzOjksS0M7Bk6lPSoNMA1R+GviKg==}
+  '@php-wasm/node-7-4@3.1.71':
+    resolution: {integrity: sha512-BAQebTS9XjlAshgzEW/J4CtFhmnif2dhMa0xclZ7AAWgCNzDGCGxiqR2rSETqcv54GR1SEG0SwuFLwBpUC4x7Q==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-0@3.1.67':
-    resolution: {integrity: sha512-uJginamRP0xd9EOOE+46r6meacPl28KIAqaGmiZQxltdREaLGdtLBvnL7Hm0Ts2WnEZ8+nfRofNZJK4T6vHY+Q==}
+  '@php-wasm/node-8-0@3.1.71':
+    resolution: {integrity: sha512-HN+n2p8K/M1Wr/fwfojDV2UHRso/L7rwhGkkq18/NsmYfUSGH0ogDeT6PsLWhwXdGF6qMgaIZvJWStk4tm6H/g==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-1@3.1.67':
-    resolution: {integrity: sha512-rIojmXsutuWVdKPmK5wzSUkQhNSXr394YCqU5kLYnixIQ62BUvVtAjoxB0dMMaQnouHYAMmAYDDtdmGQWYv2eA==}
+  '@php-wasm/node-8-1@3.1.71':
+    resolution: {integrity: sha512-whEmGFA9xOGBfAH3wYJ+0vaEew3FSlEdq32UooXpiZOV80SLubcQiKS77mEFrngpyIltNdHHTZwqLrtYxMb+gQ==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-2@3.1.67':
-    resolution: {integrity: sha512-L29JAIO8cO4cETpK4a3mtOmY0MATOwmwwsVzl14eYPEjFbIC0rWD+ozl1fli93cXDga1g8VVzDR75x0XNX0+Og==}
+  '@php-wasm/node-8-2@3.1.71':
+    resolution: {integrity: sha512-9ivFMIjBK1DgLMoFw0OWVGaljsST9Ro7W8RGvDmEYOjbOU9sJ02eCbW7GaSdUkG/NyYoPizUS/NgkSdeJbSpcw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-3@3.1.67':
-    resolution: {integrity: sha512-yBmN0n8Fi9tx7lcNQ2Iv0K0Lk5iXlBYNb0BrAsv1vpCqhSIBYNASGVZ4U2fGfRMq7Tp9m3Uo61BFqOofZyQNAA==}
+  '@php-wasm/node-8-3@3.1.71':
+    resolution: {integrity: sha512-0MeeeWgo5p8nvWiQQ4dHthYcZNVtbXU8RxpdzEX767BT/btbej0sZh1uWcNsp85dgn73yuYQeGchTAzDvHN8yA==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-4@3.1.67':
-    resolution: {integrity: sha512-EUHI92cMrjJZPFqdaX+60dF8OG+9uczzyo1w5AhwbMxgkoa6Y+aSzTXgLTyCstk+/D1bzt5ySJf0gdrA3+xCyQ==}
+  '@php-wasm/node-8-4@3.1.71':
+    resolution: {integrity: sha512-0oALsqsGDUeKtDf9KW6w0fBkPpX1Wxlh0/YsNMgMQA94XQ13sbX8eVLk5gEC4wF+hxDfMeAhXTQsvtdrIDMETg==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node-8-5@3.1.67':
-    resolution: {integrity: sha512-V4e0uDcQebAjism1oYXlbyTKLj0dh0HENIlrpwGlkRu7guGE4rkY0lqfMWKIxUYJlAkSDdmn8aY9tsoiPGXD6w==}
+  '@php-wasm/node-8-5@3.1.71':
+    resolution: {integrity: sha512-o3+DhgKdv0NFgQ7db+JKaFFWnSYUBU+TozXN0esslBV6DzaCCVjlgNTXXTgHECAWQ53fONRKqnevdT4KZner5Q==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/node@3.1.67':
-    resolution: {integrity: sha512-aUoxt1P+l6q3KHfe6QdIzkAS+PGGfgFtYZjlJE+GU0jqTY2Vdh0+xJp7TuxWQZpYkzGCR9z4rwIkihy7KEfM1w==}
+  '@php-wasm/node@3.1.71':
+    resolution: {integrity: sha512-W18eNfLJ7rQot6MqZi4rimlzuR1iSV83hrXbTXPOGWrKHDxBQVlUT8QRRaGLPTSKKHK6d4Uvb+g1BpAHcFdyWg==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/progress@3.1.67':
-    resolution: {integrity: sha512-NVy+2/r5ovQwed2RKUNLbsqACJmcTu5M4vWz5y/eQApnp8EKwDontpzFPFUPygAAo5nvPPJDOt2XMqJFMo4iVA==}
+  '@php-wasm/progress@3.1.71':
+    resolution: {integrity: sha512-UEEGfJNyvRuoRHVufEXTi/eeOPCia4+Jz0FgtWSJj7fxkPqBNpdz0/V4PKEknyHO/lL9CWOhjEuqWs7C11LCTQ==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/scopes@3.1.67':
-    resolution: {integrity: sha512-QCom/YdVc7TbmKyuCADR8AmZt5MJrJFn7GaM59YMiK0ZCSC1HtpNHhSsspIvo/OTSk+m7JYyXkB/Kuirdbxe5w==}
+  '@php-wasm/scopes@3.1.71':
+    resolution: {integrity: sha512-1Q4S7ZZzIisZhXiu/5fDPaaJncMAmkfz7AfDhr8yfiIV3r8RP19nb6B/tb0OxmF/EVgUabIeB0IdGQNXekBAHw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/stream-compression@3.1.67':
-    resolution: {integrity: sha512-NLdDcbwWi3FhsKQD8rTHk5P2vNd/rSzdA7EDJ4NFwbQxmxb1GBc57VpK67HnzgeKW9Jja1wLNZ4DGTcC2vWm4A==}
+  '@php-wasm/stream-compression@3.1.71':
+    resolution: {integrity: sha512-H+o94FIXUQU28S4Bn0FA/eym1MtYCuUxaXr0MZY+0lea2Wbs5tYIBAJ/riwIRBY0y3MG9BEa6ea0hcAMPgkV2A==}
 
-  '@php-wasm/universal@3.1.67':
-    resolution: {integrity: sha512-ISIRhDkdXOOl3Ht9uCs1685a7PC4i6ylu3LYu0J73UXhOL0/3JdpPs5Fv+4Jo2BWHu3SnCUtRDcmqtDKVuUqKA==}
+  '@php-wasm/universal@3.1.71':
+    resolution: {integrity: sha512-nSz1t6UqF5uKsxoOx/KG8dBBZtVc6JbzvsmLV7GkP9045pUVqQnFU79WarjXg9jWLmO81WU8JaGCbP6+KOJrbw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/util@3.1.67':
-    resolution: {integrity: sha512-ftTxUsWnI3JN/MTjTNa+rmDSxuYxUMdDOWg2O8d79rgArmJRPzNTwmCUa1MwzYz08AfAOVE3FeN+N1Nd5i2lvA==}
+  '@php-wasm/util@3.1.71':
+    resolution: {integrity: sha512-y+FJ6zOzd9FRdlLQb06zAFggIZoqkMwHBSeIjs7lxwKMYK+uVmaLfgIMp12nNxxWQojDP1QY+u3bpWpHiMX8nQ==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/web-service-worker@3.1.67':
-    resolution: {integrity: sha512-eUNsIjeVdlY8ZFObwegA+V4dFW7Xa+UgN5V7VSIH/ogPbsQ6eMJQTtZrtPv3Gh5Ipwv48X21EL1E0OldthUr6g==}
+  '@php-wasm/web-service-worker@3.1.71':
+    resolution: {integrity: sha512-lH09pnp17ZNX5br4G1HpgiHQlK82pFcRzoUmgDwXxbotk/TBal0YXqf0n00ej8WOXewyZ4o5lbdwcHlVHy0cCA==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@php-wasm/xdebug-bridge@3.1.67':
-    resolution: {integrity: sha512-eTwwQxVfcV1WZvOYFOubwBtt7oVmfsrGRCtOCwyeGZq5FT0JV0k85pILzZnFVK8I4l1w9uUR7iKJfISSDAsPdg==}
+  '@php-wasm/xdebug-bridge@3.1.71':
+    resolution: {integrity: sha512-1dXCDMsPyiKTJlyJ6ywFgZ+xyqz7snsjFSWE0DYlc9iuAlsItdqSLx3i4FKwxWk3cKQ8OXqnv/EvpoSQLYmQGw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
     hasBin: true
 
@@ -2983,8 +2986,8 @@ packages:
   '@simple-git/args-pathspec@1.0.4':
     resolution: {integrity: sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==}
 
-  '@simple-git/argv-parser@3.1.1':
-    resolution: {integrity: sha512-BWmFv6Bl71JTImR8//UzHT+9LMZhP106K+OXjZO34oa6OT4BIHI5tHFw+4peYGhEikcYFIYVVQ7pI/eqVooyUg==}
+  '@simple-git/argv-parser@3.1.3':
+    resolution: {integrity: sha512-k1vjCmF04QXDnnLY3UXvck1TGzaPL1Ky9WSsX+2hh5YRKW7mmYjUMy1bItZTcfC5TJDx1TScIhRNk2HAOCyPPw==}
 
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
@@ -3101,10 +3104,6 @@ packages:
   '@svgr/webpack@8.1.0':
     resolution: {integrity: sha512-LnhVjMWyMQV9ZmeEy26maJk+8HTIbd59cH4F2MJ439k9DqejRisfFNGAPvRYlKETuh9LrImlS8aKsBgKjMA8WA==}
     engines: {node: '>=14'}
-
-  '@szmarczak/http-timer@4.0.6':
-    resolution: {integrity: sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w==}
-    engines: {node: '>=10'}
 
   '@tabby_ai/hijri-converter@1.0.5':
     resolution: {integrity: sha512-r5bClKrcIusDoo049dSL8CawnHR6mRdDwhlQuIgZRNty68q0x8k3Lf1BtPAMxRf/GgnHBnIO4ujd3+GQdLWzxQ==}
@@ -3223,8 +3222,8 @@ packages:
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
 
-  '@types/aws-lambda@8.10.164':
-    resolution: {integrity: sha512-XOnrazWcOd6yWPnR7DxqCBPPYciDjHq+NN8LPwwqBCJNXLyPJgKo47fZpJ113+oyAn9Zti0Cf6H4k6yPcE3WFg==}
+  '@types/aws-lambda@8.10.166':
+    resolution: {integrity: sha512-D0K6JnYd9O8ufmvN+bVyiPuTXjwA1ip57btiuKtLgccYKbmyV1vWJdS/h2vd2IEYddCaTXpb3sxOTya1PLYjgA==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -3246,9 +3245,6 @@ packages:
 
   '@types/btoa-lite@1.0.2':
     resolution: {integrity: sha512-ZYbcE2x7yrvNFJiU7xJGrpF/ihpkM7zKgw8bha3LNJSesvTtUNxbpzaT7WXBIryf6jovisrxTBvymxMeLLj1Mg==}
-
-  '@types/cacheable-request@6.0.3':
-    resolution: {integrity: sha512-IQ3EbTzGxIigb1I3qPZc1rWJnH0BmSKv5QYTalEwweFvyBDLSAe24zP0le/hyi7ecGfZVlIVAg4BZqb8WBwKqw==}
 
   '@types/connect-history-api-fallback@1.5.4':
     resolution: {integrity: sha512-n6Cr2xS1h4uAulPRdlw6Jl6s1oG8KrVilPN2yUITEs+K48EzMJJ3W1xy8K5eWuFvjp3R74AOIGSmp2UfBJ8HFw==}
@@ -3295,9 +3291,6 @@ packages:
   '@types/highlight-words-core@1.2.3':
     resolution: {integrity: sha512-PWNU/NR0CaYEsK38mcCTyDzeS2TlEGK9kRhRMz1i86jVAe836ZlA3gl6QYpu+CG6IpfNKTgWpEnJuRededvC0g==}
 
-  '@types/http-cache-semantics@4.2.0':
-    resolution: {integrity: sha512-L3LgimLHXtGkWikKnsPg0/VFx9OGZaC+eN1u4r+OB1XRqH3meBIAVC2zr1WdMH+RHmnRkqliQAOHNJ/E0j/e0Q==}
-
   '@types/http-errors@2.0.5':
     resolution: {integrity: sha512-r8Tayk8HJnX0FztbZN7oVqGccWgw98T/0neJphO91KkmOzug1KkofZURD4UaD5uH8AqcFLfdPErnBod0u71/qg==}
 
@@ -3330,9 +3323,6 @@ packages:
 
   '@types/katex@0.16.8':
     resolution: {integrity: sha512-trgaNyfU+Xh2Tc+ABIb44a5AYUpicB3uwirOioeOkNPPbmgRNtcWyDeeFRzjPZENO9Vq8gvVqfhaaXWLlevVwg==}
-
-  '@types/keyv@3.1.4':
-    resolution: {integrity: sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg==}
 
   '@types/minimist@1.2.5':
     resolution: {integrity: sha512-hov8bUuiLiyFPGyFPE1lwWhmzYbirOXQNNo40+y3zow8aFVTeyn3VWL0VFFfdNddA8S4Vf0Tc062rzyNr7Paag==}
@@ -3376,9 +3366,6 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
-
-  '@types/responselike@1.0.3':
-    resolution: {integrity: sha512-H/+L+UkTV33uf49PH5pCAUBVPNj2nDBXTN+qS1dOwyyg24l3CcicicCA7ca+HMvJBZcFgl5r8e+RR6elsb4Lyw==}
 
   '@types/send@1.2.1':
     resolution: {integrity: sha512-arsCikDvlU99zl1g69TcAB3mzZPpxgw0UQnaHeC1Nwb015xp8bknZv5rIfri9xTOcMuaVgvabfIRA7PSZVuZIQ==}
@@ -4071,8 +4058,8 @@ packages:
     resolution: {integrity: sha512-1BhlEYblenx5w5SkHaEdBodcNf93NDt5nd7QmOc1PpDVxWsGc/ARO30puvUlTnc1tq0Z8KEwy/wiPaTJUoprLw==}
     engines: {node: '>=18.12.0'}
 
-  '@wordpress/a11y@5.3.0':
-    resolution: {integrity: sha512-agiYYKV9Io/rGgIq0UTgLTyI6NzpJ8kYlf5JbdQ+A7579NDojJ373PKaPeSpjMRfZpbcRE6gvSSpBJ/eMTXIeg==}
+  '@wordpress/a11y@5.4.1':
+    resolution: {integrity: sha512-WDsuEWyveH0wNJLn6fur9N8aB+rvwgx9SyRG0gHOD8DEfXFWKhPHzZXXoFYG5aJQw/kwMmThnp8EHbsTZ5QprA==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/api-fetch@7.57.0':
@@ -4209,6 +4196,20 @@ packages:
       '@types/react-dom':
         optional: true
 
+  '@wordpress/compose@9.4.1':
+    resolution: {integrity: sha512-jopkK0DMzgR5fapVMVfRJgRmuM+A6UEOikaP5zvXWodCibRu4BXTy1qkayQ4zWHqkUMsd40JegJYOXV9n8S0wQ==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      '@types/react-dom': ^18 || ^19
+      react: ^18 || ^19
+      react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+
   '@wordpress/core-data@8.2.0':
     resolution: {integrity: sha512-X4Zqu/0RpSc0xvFGz1jk9st6IMWZk6jvg0MFlie0Hjr/Dci3XSrUtokKg6TCbGZqdgzmDIi8UNT5nU4/LbrFoQ==}
     engines: {node: '>=18.12.0'}
@@ -4263,12 +4264,16 @@ packages:
     resolution: {integrity: sha512-MOyIrKkniFvWx4Qz1QmVqjlpXvNqIwnSEnItXrWFMuPr/GHBp023q56E4YrSqB91k4ITWc4tnpZJAO6to0d8GQ==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/deprecated@5.4.1':
+    resolution: {integrity: sha512-UQ2d4lMskTqoRuAi9l8+/0X9XUn9dIZParrdB6IMFOirCovNybtfrMh4XXyQ7KR0xBQ1NUWEyk/nDtAu3a4ZEg==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/dom-ready@4.57.0':
     resolution: {integrity: sha512-3UVrsq4LQxnPO7N28H2s0jdUbOb6+jJKT5EJVgwPJnZpCw2RLvpaN0u+P+6yZWIl8ytPwayTHuLHGnKBnIXZKQ==}
     engines: {node: '>=18.12.0'}
 
-  '@wordpress/dom-ready@5.3.0':
-    resolution: {integrity: sha512-e0BMWSl0jTnxvylVJWjjHqnxCmLSOW9GkOWLzz5yn7UU6LeZNm26HnTJWA2+/oSSkHJQrg6eeQnKlMhDqfTqBw==}
+  '@wordpress/dom-ready@5.4.1':
+    resolution: {integrity: sha512-bGBF1D0ibmqitEIT0TsTvfDV5CWhQugrIOJXKWIWcPvS2Tczl65tjkf+Lqv6uOIOzR4w4t93KDIOysg59lvFXg==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/dom@4.57.0':
@@ -4277,6 +4282,10 @@ packages:
 
   '@wordpress/dom@5.3.0':
     resolution: {integrity: sha512-hHMOZwSqHo3TI73EemANtYQ9oqbyJx8PoC7HVowvHuAkgqyHl1McguYBeR+REbdJWGwKJbn/FciA4OWkND1OSw==}
+    engines: {node: '>=22.13.0'}
+
+  '@wordpress/dom@5.4.1':
+    resolution: {integrity: sha512-1TeXSij7lK7NUl0aED81egtzq9hFQiekvTRbicDbtU/1JnsOZ1ANiw4SVYJkSLT2QLN00PWqeUN8ucsMfKxYwg==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/e2e-test-utils-playwright@3.4.0':
@@ -4291,6 +4300,20 @@ packages:
 
   '@wordpress/element@10.3.0':
     resolution: {integrity: sha512-Acwh7xrUrb1ejF+ww3Tmuw39CJ2g2/K4FeG1O6n+YcgqlV9MFAaBuah9TF7UQe9P3KyWluCQIXbDSLPf8cNkeg==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      '@types/react-dom': ^18 || ^19
+      react: ^18 || ^19
+      react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+
+  '@wordpress/element@10.4.1':
+    resolution: {integrity: sha512-S5ZnlYgS4c6Zuy2S6xRMP04pMB3qHzDqYkfE4GVmGWpykGlvfqNsESSU/VxaO6J6N32/ropMnCi3G3gHo/cF1Q==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4335,8 +4358,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@wordpress/env@12.3.0':
-    resolution: {integrity: sha512-UuY73sMHA9xRF17SgCXZWluyxySC1sKh3okXz2n+PhxVCrGEJMUY3OKA3kyTy9DFbhh28z/MO8kpazuA1BhZlw==}
+  '@wordpress/env@12.4.1':
+    resolution: {integrity: sha512-VwaZhWAB6RIPCNyfLENiWM/sAzbhzrMuwK7CVIgQzJgfkRnStpn3L0TwZ5Mv6iQykp9gMkh6L5vOiDPl+YnThw==}
     engines: {node: '>=22.13.0'}
     hasBin: true
 
@@ -4346,6 +4369,10 @@ packages:
 
   '@wordpress/escape-html@4.3.0':
     resolution: {integrity: sha512-HuW1nxRSIHG+Go3P0AwWIUkPyMaO0xijBEkr0TA5lUlTqnX2fdElKTWSj2SwGkKcPjAYdaxOjzRlsoFwE6H9/w==}
+    engines: {node: '>=22.13.0'}
+
+  '@wordpress/escape-html@4.4.1':
+    resolution: {integrity: sha512-a/g76Sfx8IsQxNTepy8/EI4Lu5li6+f9S7bMvIn7EOcJ+bTZl9tAJhiN+W872VsStTrqYSNIn9BNmLsYWLSjdw==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/eslint-plugin@27.1.0':
@@ -4396,6 +4423,10 @@ packages:
     resolution: {integrity: sha512-qeh1gFVg1jS4/XVnQeUDSPwBDmMYpDzYDJ9r4PwUbabwmk+Ng2uMwuD08VeMiGobdC/de2uyJJNaDn003i1TFQ==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/hooks@5.4.1':
+    resolution: {integrity: sha512-bGBbOg29fi240SRjdJlztA03qNxJPkWaeu7l47TCuN36ZsLDu/7Npb1YYmjbbDklpNleWpks65Hu1zHDHd0JbA==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/html-entities@4.57.0':
     resolution: {integrity: sha512-1g6qT2mnpe1ZGUDNFF8+AfeUDEqGuJgVJsiYz7Z+QPi0tl2kNF2mvSunuZTu6bBuHR9cabwTfD4z9k4CEioQrQ==}
     engines: {node: '>=18.12.0'}
@@ -4407,6 +4438,11 @@ packages:
 
   '@wordpress/i18n@7.3.0':
     resolution: {integrity: sha512-c522e+jsjnuT0RWwb+m854H6/oQIDY1QGXBoXuxh9ROiiiSTiMtp24Ebk5AggWRSk1BXwSIdHU67YDj+awlJTw==}
+    engines: {node: '>=22.13.0'}
+    hasBin: true
+
+  '@wordpress/i18n@7.4.1':
+    resolution: {integrity: sha512-wdEPdQXtE+3eWrK640m4oR/aO8kMbezKx4incFbR3a0EjCDSMgon8lyVNqQNyTqhPsIiW7fG37s1XdGSeWKXQw==}
     engines: {node: '>=22.13.0'}
     hasBin: true
 
@@ -4430,8 +4466,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@wordpress/icons@21.1.0':
-    resolution: {integrity: sha512-D+c+cA+rIj2Rt488ANd9i/lHGujT/bnYXzhz5vGCfVbW7rwP1R57dX6cD23NL4LZOPh3cjtALedMIKEp1QeSaQ==}
+  '@wordpress/icons@21.2.1':
+    resolution: {integrity: sha512-GZUfg2sgD9Wwdipd/+jSulHxxc4cDWKiyCtEEb+ROWGIK/dkZHfxsf+gof95+giL6yHXVrLEiGcm/2B/gWxxQw==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4465,6 +4501,10 @@ packages:
 
   '@wordpress/is-shallow-equal@6.3.0':
     resolution: {integrity: sha512-dsS/SnO3L6hmEQpKiafn5Ntj9m9T36X9b1jZQuUVN8JbxjB1oVc9RYFSdZnqgBrAdO50XZu3I0NO8TAp+hkxFw==}
+    engines: {node: '>=22.13.0'}
+
+  '@wordpress/is-shallow-equal@6.4.1':
+    resolution: {integrity: sha512-8WRHvZGwYT6jEOY2PKnNpYZDGa4yw0UtDeXEkNwv5jDTaiQG899SX+5GUNJev/FEZ4nEjBmR0J/XziZfrz9ZRA==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/jest-console@9.3.0':
@@ -4511,6 +4551,15 @@ packages:
 
   '@wordpress/keycodes@5.3.0':
     resolution: {integrity: sha512-+gEbaQB5iCH+ABmRKz3djSbc5ckDmfFSneQaJ7P5NCdssMQ3PXch7IeY1lO+rXEJME/CTxxBg1IvFXVtotenVg==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
+  '@wordpress/keycodes@5.4.1':
+    resolution: {integrity: sha512-3zy9TTNnoObaVGi3N4HBCt6YTWNk/FpbNzd8uLeVANqw/HFd2Q4DSAewP/hSQUjL2YpVR4YSE98D+yark4C3yg==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4581,8 +4630,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@wordpress/primitives@5.3.0':
-    resolution: {integrity: sha512-CX0DBuJDDezcfcgPi8OtEwAOsDecw5CEUaQQlz5FibeIPf8vhUwbOYIPauysMkqmFDfDYklJ60jHqdbS3ZsubQ==}
+  '@wordpress/primitives@5.4.1':
+    resolution: {integrity: sha512-73LkOkFeW34DH74DEj78RJbGClGnqBbaBADokGuxSLRb9cNOHVDBHtBOP5l+21KnGA1TiF+l8AgYea/MiSK7NA==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4603,6 +4652,10 @@ packages:
     resolution: {integrity: sha512-du8JZOuLXNpZ5PclGc455gWKED5EY9VprUf7fSH2UsdlB2zAa0uwp4n+5R4v+iMXCMbnJnr2XUU9b6uTPenYRw==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/priority-queue@4.4.1':
+    resolution: {integrity: sha512-/RahRbDTAxrSDe5XbzJrruCH4EXnXoW41Y3lrSKLefAQzQx15S3etULrhEzT6xlOVgD9QtzH1DaJXFgE3v99ew==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/private-apis@1.56.0':
     resolution: {integrity: sha512-LwtJallQ1xT1ABbulaW9lYswuMS20s/sQCX71Rf9s37M9qQBZ0Pw7hkkeCU6ik6jPkorHsLhbGCeThcAcHYr2w==}
     engines: {node: '>=18.12.0'}
@@ -4615,6 +4668,10 @@ packages:
     resolution: {integrity: sha512-FQVZ5CbN4B3FxyUrC0bxYFOABVcaimaNlSi87PfvetdVLGiqxs73T8WWP3PGmLiDOdlUzdMmZnWiWyObayaORw==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/private-apis@3.4.1':
+    resolution: {integrity: sha512-mpu9RnQ8NXPC1B+bRNZ00SDLSOHYR0XQIlW/6h0AlEpDVLyd0aHj3GCQ6pST00lBkDYudvHUrqngwWXIB39udQ==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/react-inert-value@1.0.0':
     resolution: {integrity: sha512-7B8vdjQhqdeyblzL/RldlWpaJuCidRq5TrY0s33brpONmayMLlc4na+o4qckKONxEoZKg3KN1cm81A3WeSnOzw==}
     engines: {node: '>=20.10.0'}
@@ -4625,8 +4682,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@wordpress/react-inert-value@2.3.0':
-    resolution: {integrity: sha512-fGmvrR/uP+agwGA5SsHaS++AvKHfzaTe5NxFdYJYdH9GQa8lNmV9Yl60rpxonA55JWZED+V0c2P7aHF3C4eOhA==}
+  '@wordpress/react-inert-value@2.4.1':
+    resolution: {integrity: sha512-pT3EJjo9GfgYNzJpJz8ahH8sxquKxl1CQnI+8Ki+g1MOTNRKj8JuwCMYR7evIo8xz875+iELEzYkoMm+UVR6sg==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4698,6 +4755,10 @@ packages:
 
   '@wordpress/style-runtime@0.17.0':
     resolution: {integrity: sha512-y613h7n3msu4PeaR+FJHq8kXx3o/wLdn/ECM5SAGIBWxAuB7BLrU8pzPPuzE+v8GrcVKwNOVfIyuwPHbhUjgaQ==}
+    engines: {node: '>=22.13.0'}
+
+  '@wordpress/style-runtime@0.18.1':
+    resolution: {integrity: sha512-QaJfd/Xu+bXOmifb3Of5CfeyrPfjTVHQuaOURue6t+XpKnVeqZhRBFa5rNqwDyOV5CsQyHB/HE6/i8BBZ8xTNw==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/stylelint-config@26.1.0':
@@ -4791,6 +4852,21 @@ packages:
       react-dom:
         optional: true
 
+  '@wordpress/theme@5.2.1':
+    resolution: {integrity: sha512-utq+aKt6kfhMayOWMW0Knu+2QUlPtstvJ0k8IOrBq8Zo9ow+mN1td/MrN/PzxDZm0kRaP505qsUo0al4jWlvUA==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+      react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+
   '@wordpress/token-list@3.57.0':
     resolution: {integrity: sha512-K8CNdJRHjQzKAL0HYSxab/pNJVQZTv0xV/cbssaf2WwiDy3jVCNvWGg7S886rRPr2yLgoVMhv12B6IAhJ1SSFw==}
     engines: {node: '>=18.12.0'}
@@ -4806,8 +4882,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@wordpress/ui@0.28.0':
-    resolution: {integrity: sha512-Aeupi/XB+c+LEbKIo65S2QG9v/3aFSaCgwlzVz+p3uIpLg5TyApEOIgLnDG9jOt/4nDMWLOseUg2DEXRHGsyHg==}
+  '@wordpress/ui@0.29.1':
+    resolution: {integrity: sha512-KDa863gulKAvj63AubHtrGS1/evVZFl1g06QAO7qWTnhBo6fmcxEIbQF3u2/fGTVBJIarX1E/799F6Um/S3aQQ==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@types/react': ^18 || ^19
@@ -4823,6 +4899,10 @@ packages:
 
   '@wordpress/undo-manager@2.3.0':
     resolution: {integrity: sha512-xX9R9sH+LHLqpFQ3jhIFLDo+Yb1SDOfjzXzs3pKA1Y3jt0aMl7Ixd6cW8Vlk6VWiqtCD8kwJFFq5s9TakizHxQ==}
+    engines: {node: '>=22.13.0'}
+
+  '@wordpress/undo-manager@2.4.1':
+    resolution: {integrity: sha512-p8T+q77eqO8e5WyNvkQncdxxMRYZXvsZZo8BcLOGxxVKKEsvMWDI7+ghY5/x2ozBOH8OjGgZfQO53ct2s2D8bA==}
     engines: {node: '>=22.13.0'}
 
   '@wordpress/upload-media@0.42.0':
@@ -4856,31 +4936,35 @@ packages:
     resolution: {integrity: sha512-yWvlYyq7npJ+rRFCBYpKDVgBsWE9h1he0ZrhLCZDW3GEIw9kYrKNPuGqRdDlcQ0WAaFyeAdj0w2cTJcwBricMw==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/warning@4.4.1':
+    resolution: {integrity: sha512-S5VJFSr+z7oscxgf0TZrxFeqmxLkMLjLPBU0VX8/RjPuL509agwmXJdk8Gi34rszogzbwXbnSfDzeAuSut9qRA==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/worker-threads@1.17.0':
     resolution: {integrity: sha512-Pnw5u+BmiY5fNsoyUi7+99BmncNXalhu7nWos83TLX1RSxyWunTouUZagbq0La+DLoc4ogYhJNVtLfMygvwsEw==}
     engines: {node: '>=18.12.0'}
 
-  '@wp-playground/blueprints@3.1.67':
-    resolution: {integrity: sha512-A64LnvGnK0NIwSWAOLRPYbwc3VJ+PesrWzj1BjXbxvE7TU1xYrfBrjmNpvlmKspisyFgIPAI/kF/YQPJh6VERg==}
+  '@wp-playground/blueprints@3.1.71':
+    resolution: {integrity: sha512-mAE2o2K18PCBhTUT9tq2Qa53qF4idKXBCttxl9ooczBiFk5/O/VxEgbbDrHLDlDvY3L7ohcZAHdzT8i6YWa8Uw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@wp-playground/cli@3.1.67':
-    resolution: {integrity: sha512-wvL1iLj75yZCzJB6Td9DH+kI0c6aj3Xc+TyvEPQ4bxovfRps0rAw9fCwZvtGBe1FhRWWr5GwLDcUeruZH8N4Tg==}
+  '@wp-playground/cli@3.1.71':
+    resolution: {integrity: sha512-m6zNeDIKLLwUIK0gM5P5NpTjlIjpZdfXoH6TdAUpoJUMDw11XdaPoBdFmClfpdPcIl89VA3BMmqZ20vsvnwDGA==}
     hasBin: true
 
-  '@wp-playground/common@3.1.67':
-    resolution: {integrity: sha512-0TYS9JO/Q8IXsxghl3dt8/9O5nhXKnkGzbF8JFsrPYIcj61llmLKcRC7hXrVoyFM3yHcebiDo9fxfCtnH7zzUg==}
+  '@wp-playground/common@3.1.71':
+    resolution: {integrity: sha512-QaPeLK18ACdYPLT31iNIokrU+MmWtIloxPQYYYlODsW2TxiDqkVWYQIRQoj9wSKRehmgAVdz2XziN9GpsET81w==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@wp-playground/storage@3.1.67':
-    resolution: {integrity: sha512-flj/KOUBEJS/4KXQTuiliu9ABZSrqWc5eJvtdMcjsjJ/cwiPbCjuFXi5aSvfzqH0zJ4Lb8DOcHb/vC0tBgHzkg==}
+  '@wp-playground/storage@3.1.71':
+    resolution: {integrity: sha512-QkOvE/MbFs4fec9zyyqNRwGAfV9lrrR5q61OiYb0K4z4r8WMi1vaPDBp6ZE1wwgLFQcbmRBH3zMz5fvXtVA3XA==}
 
-  '@wp-playground/tools@3.1.67':
-    resolution: {integrity: sha512-qIn5FU0huA2EqHTCyZ+LAAhyY+WpRRANI41A0dWww/ClQDJeICsNSWGa3AcWlxI2tmKoeKnNBdnI2zCNfYWLyQ==}
+  '@wp-playground/tools@3.1.71':
+    resolution: {integrity: sha512-6NdgSpXRpYO4mcnZMC/BlPZvcHeUnHoB39msUkFAG4FXktR1Y3iDD39Pia7L6dVkLernTzDVUR4c520QlwYUTw==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
-  '@wp-playground/wordpress@3.1.67':
-    resolution: {integrity: sha512-N2E65nSzkCQUwZos/nMUpSW/hXa7maXpU3drWZwY4XOBMkcvQID7dMso1o0io6ZLX4DhQz0TMTebc69PnO5l/A==}
+  '@wp-playground/wordpress@3.1.71':
+    resolution: {integrity: sha512-P77H52v4SCPQrDZOgQl0/bO3zgQWChNNLR6fVDP1MYIQb/Ed8S7UKELgepwbv0NHfSvuGWH9iz1TuyCkWlQeDg==}
     engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
   '@xtuc/ieee754@1.2.0':
@@ -4899,6 +4983,10 @@ packages:
 
   accepts@1.3.8:
     resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
+    engines: {node: '>= 0.6'}
+
+  accepts@1.3.9:
+    resolution: {integrity: sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==}
     engines: {node: '>= 0.6'}
 
   accepts@2.0.0:
@@ -5036,6 +5124,9 @@ packages:
 
   argparse@3.0.4:
     resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
+
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   argue-cli@3.2.0:
     resolution: {integrity: sha512-VipTB0gXgGIFO2Rg9yEVN5wLt2AurJcZqDbgmYSwPwsykhLrQhs240/bfceev4w68lI8JshoOJIk9uW7tFzROw==}
@@ -5260,6 +5351,10 @@ packages:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
     engines: {node: 20 || >=22}
 
+  brace-expansion@5.1.6:
+    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
+    engines: {node: 20 || >=22}
+
   braces@3.0.3:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
     engines: {node: '>=8'}
@@ -5305,14 +5400,6 @@ packages:
   bytestreamjs@2.0.1:
     resolution: {integrity: sha512-U1Z/ob71V/bXfVABvNr/Kumf5VyeQRBEm6Txb0PQ6S7V5GpBM3w4Cbqz/xPDicR5tN0uvDifng8C+5qECeGwyQ==}
     engines: {node: '>=6.0.0'}
-
-  cacheable-lookup@5.0.4:
-    resolution: {integrity: sha512-2/kNscPhpcxrOigMZzbiWF7dz8ilhb/nIHU3EyZiXWXpeq/au8qJ8VhdftMkty3n7Gj6HIGalQG8oiBNB3AJgA==}
-    engines: {node: '>=10.6.0'}
-
-  cacheable-request@7.0.4:
-    resolution: {integrity: sha512-v+p6ongsrp0yTGbJXjgxPow2+DL93DASP4kXCDKb8/bwRtt9OEF3whggkkDkGNzgcWy2XaF4a8nZglC7uElscg==}
-    engines: {node: '>=8'}
 
   cacheable@2.5.0:
     resolution: {integrity: sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==}
@@ -5475,9 +5562,6 @@ packages:
   clone-deep@4.0.1:
     resolution: {integrity: sha512-neHB9xuzh/wk0dIHweyAXv2aPGZIVk3pLMe+/RNzINf17fe0OG96QroktYAUm7SM1PBnzTabaLboqqxDyMU+SQ==}
     engines: {node: '>=6'}
-
-  clone-response@1.0.3:
-    resolution: {integrity: sha512-ROoL94jJH2dUVML2Y/5PEDNaSHgeOdSDicUyS7izcF63G6sTc/FTjLub4b8Il9S8S0beOfYt0TaA5qvFK+w0wA==}
 
   clone@1.0.4:
     resolution: {integrity: sha512-JQHZ2QMW6l3aH/j6xCqQThY/9OH4D/9ls34cgkUBiEeocRTU04tHfKPBsUK1PqZCUQM7GiA0IIXJSuXHI64Kbg==}
@@ -5667,9 +5751,6 @@ packages:
   cookie@0.7.2:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
-
-  copy-dir@1.3.0:
-    resolution: {integrity: sha512-Q4+qBFnN4bwGwvtXXzbp4P/4iNk0MaiGAzvQ8OiMtlLjkIKjmNN689uVzShSM0908q7GoFHXIPx4zi75ocoaHw==}
 
   copy-webpack-plugin@14.0.0:
     resolution: {integrity: sha512-3JLW90aBGeaTLpM7mYQKpnVdgsUZRExY55giiZgLuX/xTQRUs1dOCwbBnWnvY6Q6rfZoXMNwzOQJCSZPppfqXA==}
@@ -5914,10 +5995,6 @@ packages:
   defaults@1.0.4:
     resolution: {integrity: sha512-eFuaLoy/Rxalv2kr+lqMlUnrDWV+3j4pljOIJgLIhI058IQfWJ7vXhyEIHu+HtC738klGALYxOKDO0bQP3tg8A==}
 
-  defer-to-connect@2.0.1:
-    resolution: {integrity: sha512-4tvttepXG1VaYGrRibk5EwJd1t4udunSOVMdLSAL6mId1ix438oPwPZMALY41FCijukO1L0twNcGsdzS7dHgDg==}
-    engines: {node: '>=10'}
-
   define-data-property@1.1.4:
     resolution: {integrity: sha512-rBMvIzlpA8v6E+SJZoo++HAYqsLrkg7MSfIinMPFhmkorw7X+dOXVJQs+QT69zGkzMyfDnIMN2Wid1+NbL3T+A==}
     engines: {node: '>= 0.4'}
@@ -6071,9 +6148,6 @@ packages:
 
   encoding@0.1.13:
     resolution: {integrity: sha512-ETBauow1T35Y/WZMkio9jiM0Z5xjHHmJ4XmjZOq1l/dXz3lr2sRn87nJy20RupqSh1F2m3HHPSp8ShIPQJrJ3A==}
-
-  end-of-stream@1.4.5:
-    resolution: {integrity: sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg==}
 
   enhanced-resolve@5.25.1:
     resolution: {integrity: sha512-nGXts5znJzmWPu+mIE9izCOzdg63oJca2mDzGWWTth7sr4aCToKcoyFVBQwN75Ij5Pf6p510EwkTqViTRzDV+w==}
@@ -6668,10 +6742,6 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  get-stream@5.2.0:
-    resolution: {integrity: sha512-nBF+F1rAZVCu/p7rjzgA+Yb4lfYXrpl7a6VmJrU8wF9I1CKvP/QwPNZHnOlwbTkY6dvtFIzFMSyQXbLoTQPRpA==}
-    engines: {node: '>=8'}
-
   get-stream@6.0.1:
     resolution: {integrity: sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==}
     engines: {node: '>=10'}
@@ -6760,10 +6830,6 @@ packages:
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
-
-  got@11.8.6:
-    resolution: {integrity: sha512-6tfZ91bOr7bOXnK7PRDCGBLa1H4U080YHNaAQ2KsMGlLEzRbk44nsZF2E1IeRc3vtJHPVbKCYgdFbaGO2ljd8g==}
-    engines: {node: '>=10.19.0'}
 
   graceful-fs@4.2.10:
     resolution: {integrity: sha512-9ByhssR2fPVsNZj478qUUbKfmL0+t5BDVyjShtyZZLiK7ZDAArFFfopyOTj0M05wE2tJPisA4iTnnXl2YoPvOA==}
@@ -6894,9 +6960,6 @@ packages:
     resolution: {integrity: sha512-n6l5uca7/y5joxZ3LUePhzmBFUJ+U2YWzhMa8XUTecSeSlQiZdF5XAd/Q3/WUl0VsXgUwWi8I7CNIwdI5WN1SQ==}
     engines: {node: '>=20.10'}
 
-  http-cache-semantics@4.3.0:
-    resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
-
   http-errors@1.8.1:
     resolution: {integrity: sha512-Kpk9Sm7NmI+RHhnj6OIWDI1d6fIoFAtFt9RLaTMRlg/8w49juAStsrBgp0Dp4OdxdVbRIeKhtCUvoi/RuAhO4g==}
     engines: {node: '>= 0.6'}
@@ -6920,10 +6983,6 @@ packages:
   http-proxy-middleware@4.2.2:
     resolution: {integrity: sha512-GHP6tbjWsdSZbWSyqYvwPwoR76ozJ2IccVYoBR702N9vfqO0KBIwJ9vkDRErxwbb5Z6ej2Wn+9D/YitlUTseSQ==}
     engines: {node: ^22.15.0 || ^24.0.0 || >=26.0.0}
-
-  http2-wrapper@1.0.3:
-    resolution: {integrity: sha512-V+23sDMr12Wnz7iTcDeJr3O6AIxlnvT/bmaAAAP/Xda35C90p9599p0F1eHR/N1KILWSoWVAiOMFjBBXaXSMxg==}
-    engines: {node: '>=10.19.0'}
 
   https-proxy-agent@7.0.6:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
@@ -7317,8 +7376,8 @@ packages:
     resolution: {integrity: sha512-WhB9zCku7EGTj/HQQRz5aUQEUeoQZH2bWcltRErOpymJ4boYE6wL9Tbr23krRPSZ+C5zqNSrSw+Cc7sZZ4b7vg==}
     engines: {node: '>=0.10.0'}
 
-  isomorphic-git@1.45.3:
-    resolution: {integrity: sha512-Zdp/46GW08Jehpi1UyWg4sWlG9P0hl6MsuU3a29tLa8Cu78sfLI5kky3dkdyluoPKIcctSAqh8vW4vw/RmNJ7Q==}
+  isomorphic-git@1.44.19:
+    resolution: {integrity: sha512-s4g8B1KBBYMop1dU/QqratyTjdhNTPMTP9dOBurGto8lBg6fRD4J5osy9fEY+vOj8W4/QpYMs6bzwhtM5K+6Vg==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -7510,16 +7569,16 @@ packages:
     resolution: {integrity: sha512-6EuL879VkRA+1Cz578mKMiKvjPNEuk6+r1JaFzoSWejZmtf7xWbIyw1e3KkxlkzTIt9Taw6JBhEppG7utc1P+w==}
     hasBin: true
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
-    hasBin: true
-
   js-yaml@4.3.3:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   js-yaml@5.5.1:
     resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
+    hasBin: true
+
+  js-yaml@5.6.1:
+    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
     hasBin: true
 
   jsdoc-type-pratt-parser@9.2.3:
@@ -7539,9 +7598,6 @@ packages:
     resolution: {integrity: sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==}
     engines: {node: '>=6'}
     hasBin: true
-
-  json-buffer@3.0.1:
-    resolution: {integrity: sha512-4bV5BfR2mqfQTJm+V5tPPdf+ZpuhiIvTuAB5g8kcrXOZpTT/QwwVRWBywX1ozr6lEuPdbHxwaJlm9G6mI2sfSQ==}
 
   json-parse-better-errors@1.0.2:
     resolution: {integrity: sha512-mrqyZKfX5EhL7hvqcV6WG1yYjnjeuYDzDhhcAAUrq8Po85NBQBJP+ZDUT75qZQ98IkUoBqdkExkukOU7Ts2wrw==}
@@ -7600,9 +7656,6 @@ packages:
   katex@0.18.10:
     resolution: {integrity: sha512-/B6p9eY9DX7aHBfpkHdpirDTZ5QH9xTwL9y837PWuzuv41O5jFdqNQwVQEQsimY0/iVNkwBY4+4hMfhQ7d4Dbw==}
     hasBin: true
-
-  keyv@4.5.4:
-    resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
@@ -7899,10 +7952,6 @@ packages:
   lower-case@2.0.2:
     resolution: {integrity: sha512-7fm3l3NAF9WfN6W3JOmf5drwpVqX78JtoGJ3A6W0a6ZnldM41w2fV5D490psKFTpMds8TJse/eHLFFsNHHjHgg==}
 
-  lowercase-keys@2.0.0:
-    resolution: {integrity: sha512-tqNXrS78oMOE73NMxK4EMLQsQowWf8jKooH9g7xPavRT706R6bkQJ6DY2Te7QukaZsulxa30wQ7bk0pm4XiHmA==}
-    engines: {node: '>=8'}
-
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
 
@@ -7910,8 +7959,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.5.4:
-    resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
+  lru-cache@11.6.4:
+    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -8174,10 +8223,6 @@ packages:
     resolution: {integrity: sha512-vqiC06CuhBTUdZH+RYl8sFrL096vA45Ok5ISO6sE/Mr1jRbGH4Csnhi8f3wKVl7x8mO4Au7Ir9D3Oyv1VYMFJw==}
     engines: {node: '>=12'}
 
-  mimic-response@1.0.1:
-    resolution: {integrity: sha512-j5EctnkH7amfV/q5Hgmoal1g2QHFJRraOtmx0JpIqkxhBhI/lJSl1nMpQ45hVarwNETOoWEimndZ4QK0RHxuxQ==}
-    engines: {node: '>=4'}
-
   mimic-response@3.1.0:
     resolution: {integrity: sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==}
     engines: {node: '>=10'}
@@ -8194,6 +8239,10 @@ packages:
 
   minimatch@11.0.12:
     resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.20:
+    resolution: {integrity: sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -8343,6 +8392,10 @@ packages:
     resolution: {integrity: sha512-myRT3DiWPHqho5PrJaIRyaMv2kgYf0mUVgBNOYMuCH5Ki1yEiQaf/ZJuQ62nvpc44wL5WDbTX7yGJi1Neevw8w==}
     engines: {node: '>= 0.6'}
 
+  negotiator@0.6.5:
+    resolution: {integrity: sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==}
+    engines: {node: '>= 0.6'}
+
   negotiator@1.1.0:
     resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
     engines: {node: '>=18'}
@@ -8400,10 +8453,6 @@ packages:
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
-
-  normalize-url@6.1.0:
-    resolution: {integrity: sha512-DlL+XwOy3NxAQ8xuC0okPgK46iuVNAK01YN7RueYBqqFeGsBjV9XmCAzAdgt+667bCl5kPh9EqKKDwnaPG1I7A==}
-    engines: {node: '>=10'}
 
   normalize-url@9.0.1:
     resolution: {integrity: sha512-ARftfC5HdUNu9jJeL8pHj8debUIHA2b91FizCoMzY4lG6dDX13jdvTK0TBe24IBDRf2HvJSzzwEPvmbkQWHRSg==}
@@ -8601,10 +8650,6 @@ packages:
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
     engines: {node: '>= 0.4'}
-
-  p-cancelable@2.1.1:
-    resolution: {integrity: sha512-BZOr3nRQHOntUjTrH8+Lh54smKHoHyur8We1V8DSMVrl5A2malOOwuJRnKRDjSnkoeBh4at6BwEnb5I7Jl31wg==}
-    engines: {node: '>=8'}
 
   p-each-series@3.0.0:
     resolution: {integrity: sha512-lastgtAdoH9YaLyDa5i5z64q+kzOcQHsQ5SsZJD3q0VEyI8mq872S3geuNbRUQLVAE9siMfgKrpj7MloKFHruw==}
@@ -9162,9 +9207,6 @@ packages:
       kerberos:
         optional: true
 
-  pump@3.0.4:
-    resolution: {integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==}
-
   punycode.js@2.3.1:
     resolution: {integrity: sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA==}
     engines: {node: '>=6'}
@@ -9191,12 +9233,16 @@ packages:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
     engines: {node: '>=20'}
 
-  qs@6.16.2:
-    resolution: {integrity: sha512-VYdnB5S7/0IeXzBacUtwNAaM6d7Y/PgYnNC7bJCI6meqA/OgnsQbZMtVW8Dt2D1PHgbHGtYmhSoEIgvt7xZ2ZA==}
+  qs@6.16.3:
+    resolution: {integrity: sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==}
     engines: {node: '>=0.6'}
 
   qs@6.17.1:
     resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
+    engines: {node: '>=0.6'}
+
+  qs@6.17.2:
+    resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
   queue-microtask@1.2.3:
@@ -9205,10 +9251,6 @@ packages:
   quick-lru@4.0.1:
     resolution: {integrity: sha512-ARhCpm70fzdcvNQfPoy49IaanKkTlRWF2JMzqhcJbhSFRZv7nPTvZJdcY7301IPmvW+/p0RgIWnQDLJxifsQ7g==}
     engines: {node: '>=8'}
-
-  quick-lru@5.1.1:
-    resolution: {integrity: sha512-WuyALRjWPDGtt/wzJiadO5AXY+8hZ80hVpe6MyivgraREW751X3SbhRvG3eLKOYN+8VEvqLcf3wdnt44Z4S4SA==}
-    engines: {node: '>=10'}
 
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
@@ -9434,9 +9476,6 @@ packages:
     resolution: {integrity: sha512-yE7KUfFvaBFzGPs5H3Ops1RevfUEsDc5Iz65rOwWg4lE8HJSYtle77uul3+573457oHvBKuHYDl/xqUkKpEEdw==}
     engines: {node: '>=18'}
 
-  resolve-alpn@1.2.1:
-    resolution: {integrity: sha512-0a1F4l73/ZFZOakJnQ3FvkJ2+gSTQWz/r2KE5OdDY0TxPm5h4GkqkWWfM47T7HsbnOtcJVEF4epCVy6u7Q3K+g==}
-
   resolve-bin@1.0.1:
     resolution: {integrity: sha512-4G9C3udcDB1c9qaopB+9dygm2bMyF2LeJ2JHBIc24N7ob+UuSSwX3ID1hQwpDEQep9ZRNdhT//rgEd6xbWA/SA==}
 
@@ -9469,9 +9508,6 @@ packages:
     resolution: {integrity: sha512-tqt+NBWwyaMgw3zDsnygx4CByWjQEJHOPMdslYhppaQSJUtL/D4JO9CcBBlhPoI8lz9oJIDXkwXfhF4aWqP8xQ==}
     engines: {node: '>= 0.4'}
     hasBin: true
-
-  responselike@2.0.1:
-    resolution: {integrity: sha512-4gl03wn3hj1HP3yzgdI7d3lCkF95F21Pz4BPGvKHinyQzALR5CapwC8yIi0Rh58DEMQ/SguC03wFj2k0M/mHhw==}
 
   restore-cursor@3.1.0:
     resolution: {integrity: sha512-l+sSefzHpj5qimhFSE5a8nufZYAM3sBSVMAPtYkmC+4EH2anSGaEMXSD0izRQbu9nfyQ9y5JrVmp7E8oZrUjvA==}
@@ -9568,6 +9604,10 @@ packages:
   sax@1.6.1:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
+
+  sax@2.0.0:
+    resolution: {integrity: sha512-/uNnF3CshqWeVUk22AKAqN8GSYZL0zUX8dO1IB3GaR+cBHQjCMf41GoQWXX0HIKvUK4AxLhcsY6EYxOVxSzIfg==}
+    engines: {node: '>=22'}
 
   saxes@6.0.0:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
@@ -9712,8 +9752,8 @@ packages:
   simple-get@4.0.1:
     resolution: {integrity: sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==}
 
-  simple-git@4.2.1:
-    resolution: {integrity: sha512-umB87Qpd1nZV81rj5ElISBmhknntFMFEskdCaBdNo8uwNWHNXb/AriYwxv58b57tDAzTjwLml6vZ62ElOu7Ddg==}
+  simple-git@4.3.0:
+    resolution: {integrity: sha512-/S0m9P14NxrmRWcf47f+17fX7DQpFiQDjR5OMUfOiKqy/W2FSBmioKSxJAfx1rmSXt6fxF9a1M/CKgqVnSC7ag==}
 
   simple-html-tokenizer@0.5.11:
     resolution: {integrity: sha512-C2WEK/Z3HoSFbYq8tI7ni3eOo/NneSPRoPpcM7WdLjFOArFuyXEjAoCdOC3DgMfRyziZQ1hCNR4mrNdWEvD0og==}
@@ -10719,6 +10759,18 @@ packages:
 
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -13254,6 +13306,8 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
+  '@isaacs/nonrecursive-glob-match@1.1.9': {}
+
   '@istanbuljs/load-nyc-config@1.1.0':
     dependencies:
       camelcase: 5.3.1
@@ -13759,7 +13813,7 @@ snapshots:
       '@octokit/core': 5.2.2
       '@octokit/oauth-authorization-url': 6.0.2
       '@octokit/oauth-methods': 4.1.0
-      '@types/aws-lambda': 8.10.164
+      '@types/aws-lambda': 8.10.166
       universal-user-agent: 6.0.1
 
   '@octokit/oauth-authorization-url@6.0.2': {}
@@ -14032,106 +14086,106 @@ snapshots:
       tslib: 2.9.1
       tsyringe: 4.10.0
 
-  '@php-wasm/cli-util@3.1.67':
+  '@php-wasm/cli-util@3.1.71':
     dependencies:
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/util': 3.1.71
       fast-xml-parser: 5.12.1
       jsonc-parser: 3.3.1
 
-  '@php-wasm/logger@3.1.67': {}
+  '@php-wasm/logger@3.1.71': {}
 
-  '@php-wasm/node-5-2@3.1.67':
+  '@php-wasm/node-5-2@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-7-4@3.1.67':
+  '@php-wasm/node-7-4@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-0@3.1.67':
+  '@php-wasm/node-8-0@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-1@3.1.67':
+  '@php-wasm/node-8-1@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-2@3.1.67':
+  '@php-wasm/node-8-2@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-3@3.1.67':
+  '@php-wasm/node-8-3@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-4@3.1.67':
+  '@php-wasm/node-8-4@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node-8-5@3.1.67':
+  '@php-wasm/node-8-5@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/universal': 3.1.71
       wasm-feature-detect: 1.8.0
 
-  '@php-wasm/node@3.1.67':
+  '@php-wasm/node@3.1.71':
     dependencies:
-      '@php-wasm/cli-util': 3.1.67
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/node-5-2': 3.1.67
-      '@php-wasm/node-7-4': 3.1.67
-      '@php-wasm/node-8-0': 3.1.67
-      '@php-wasm/node-8-1': 3.1.67
-      '@php-wasm/node-8-2': 3.1.67
-      '@php-wasm/node-8-3': 3.1.67
-      '@php-wasm/node-8-4': 3.1.67
-      '@php-wasm/node-8-5': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/cli-util': 3.1.71
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/node-5-2': 3.1.71
+      '@php-wasm/node-7-4': 3.1.71
+      '@php-wasm/node-8-0': 3.1.71
+      '@php-wasm/node-8-1': 3.1.71
+      '@php-wasm/node-8-2': 3.1.71
+      '@php-wasm/node-8-3': 3.1.71
+      '@php-wasm/node-8-4': 3.1.71
+      '@php-wasm/node-8-5': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
       wasm-feature-detect: 1.8.0
-      ws: 8.23.1
+      ws: 8.23.2
     optionalDependencies:
       fs-ext-extra-prebuilt: 2.2.17
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@php-wasm/progress@3.1.67':
+  '@php-wasm/progress@3.1.71':
     dependencies:
-      '@php-wasm/logger': 3.1.67
+      '@php-wasm/logger': 3.1.71
 
-  '@php-wasm/scopes@3.1.67': {}
+  '@php-wasm/scopes@3.1.71': {}
 
-  '@php-wasm/stream-compression@3.1.67':
+  '@php-wasm/stream-compression@3.1.71':
     dependencies:
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/util': 3.1.71
 
-  '@php-wasm/universal@3.1.67':
+  '@php-wasm/universal@3.1.71':
     dependencies:
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/progress': 3.1.67
-      '@php-wasm/stream-compression': 3.1.67
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/progress': 3.1.71
+      '@php-wasm/stream-compression': 3.1.71
+      '@php-wasm/util': 3.1.71
       ini: 4.1.2
 
-  '@php-wasm/util@3.1.67': {}
+  '@php-wasm/util@3.1.71': {}
 
-  '@php-wasm/web-service-worker@3.1.67':
+  '@php-wasm/web-service-worker@3.1.71':
     dependencies:
-      '@php-wasm/scopes': 3.1.67
-      '@php-wasm/universal': 3.1.67
+      '@php-wasm/scopes': 3.1.71
+      '@php-wasm/universal': 3.1.71
 
-  '@php-wasm/xdebug-bridge@3.1.67':
+  '@php-wasm/xdebug-bridge@3.1.71':
     dependencies:
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      ws: 8.23.1
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      ws: 8.23.2
       xml2js: 0.6.2
       yargs: 17.7.2
     transitivePeerDependencies:
@@ -14436,7 +14490,7 @@ snapshots:
 
   '@simple-git/args-pathspec@1.0.4': {}
 
-  '@simple-git/argv-parser@3.1.1':
+  '@simple-git/argv-parser@3.1.3':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
@@ -14568,10 +14622,6 @@ snapshots:
       - supports-color
       - typescript
 
-  '@szmarczak/http-timer@4.0.6':
-    dependencies:
-      defer-to-connect: 2.0.1
-
   '@tabby_ai/hijri-converter@1.0.5': {}
 
   '@tailwindcss/node@4.3.3':
@@ -14665,7 +14715,7 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@types/aws-lambda@8.10.164': {}
+  '@types/aws-lambda@8.10.166': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -14698,13 +14748,6 @@ snapshots:
       '@types/node': 26.6.6
 
   '@types/btoa-lite@1.0.2': {}
-
-  '@types/cacheable-request@6.0.3':
-    dependencies:
-      '@types/http-cache-semantics': 4.2.0
-      '@types/keyv': 3.1.4
-      '@types/node': 26.6.6
-      '@types/responselike': 1.0.3
 
   '@types/connect-history-api-fallback@1.5.4':
     dependencies:
@@ -14754,8 +14797,6 @@ snapshots:
 
   '@types/highlight-words-core@1.2.3': {}
 
-  '@types/http-cache-semantics@4.2.0': {}
-
   '@types/http-errors@2.0.5': {}
 
   '@types/istanbul-lib-coverage@2.0.6': {}
@@ -14791,10 +14832,6 @@ snapshots:
       '@types/node': 26.6.6
 
   '@types/katex@0.16.8': {}
-
-  '@types/keyv@3.1.4':
-    dependencies:
-      '@types/node': 26.6.6
 
   '@types/minimist@1.2.5': {}
 
@@ -14832,10 +14869,6 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
-
-  '@types/responselike@1.0.3':
-    dependencies:
-      '@types/node': 26.6.6
 
   '@types/send@1.2.1':
     dependencies:
@@ -15102,7 +15135,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.12
+      minimatch: 11.0.20
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(@typescript/typescript6@6.0.2)
@@ -15514,10 +15547,10 @@ snapshots:
       '@wordpress/dom-ready': 4.57.0
       '@wordpress/i18n': 6.30.0
 
-  '@wordpress/a11y@5.3.0':
+  '@wordpress/a11y@5.4.1':
     dependencies:
-      '@wordpress/dom-ready': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/dom-ready': 5.4.1
+      '@wordpress/i18n': 7.4.1
 
   '@wordpress/api-fetch@7.57.0':
     dependencies:
@@ -15970,6 +16003,25 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
+  '@wordpress/compose@9.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@types/mousetrap': 1.6.15
+      '@wordpress/deprecated': 5.4.1
+      '@wordpress/dom': 5.4.1
+      '@wordpress/element': 10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/is-shallow-equal': 6.4.1
+      '@wordpress/keycodes': 5.4.1(@types/react@19.3.0)
+      '@wordpress/priority-queue': 4.4.1
+      '@wordpress/private-apis': 3.4.1
+      '@wordpress/undo-manager': 2.4.1
+      change-case: 4.1.2
+      mousetrap: 1.6.5
+      react: 19.3.1
+      react-dom: 18.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+
   '@wordpress/core-data@8.2.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lightningcss@1.33.0)(postcss@8.5.32)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@wordpress/api-fetch': 7.57.0
@@ -16132,9 +16184,13 @@ snapshots:
     dependencies:
       '@wordpress/hooks': 5.3.0
 
+  '@wordpress/deprecated@5.4.1':
+    dependencies:
+      '@wordpress/hooks': 5.4.1
+
   '@wordpress/dom-ready@4.57.0': {}
 
-  '@wordpress/dom-ready@5.3.0': {}
+  '@wordpress/dom-ready@5.4.1': {}
 
   '@wordpress/dom@4.57.0':
     dependencies:
@@ -16144,6 +16200,11 @@ snapshots:
     dependencies:
       '@wordpress/deprecated': 5.3.0
       '@wordpress/private-apis': 3.3.0
+
+  '@wordpress/dom@5.4.1':
+    dependencies:
+      '@wordpress/deprecated': 5.4.1
+      '@wordpress/private-apis': 3.4.1
 
   '@wordpress/e2e-test-utils-playwright@3.4.0(@playwright/test@1.64.1)(@types/node@26.6.6)(supports-color@10.2.2)(yauzl@2.10.0)':
     dependencies:
@@ -16165,6 +16226,17 @@ snapshots:
   '@wordpress/element@10.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@wordpress/escape-html': 4.3.0
+      change-case: 4.1.2
+      is-plain-object: 5.1.0
+      react: 19.3.1
+      react-dom: 18.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+
+  '@wordpress/element@10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@wordpress/escape-html': 4.4.1
       change-case: 4.1.2
       is-plain-object: 5.1.0
       react: 19.3.1
@@ -16216,20 +16288,18 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/env@12.3.0(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)':
+  '@wordpress/env@12.4.1(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)':
     dependencies:
       '@inquirer/prompts': 7.10.1(@types/node@26.6.6)
-      '@wp-playground/cli': 3.1.67(supports-color@10.2.2)
+      '@wp-playground/cli': 3.1.71(supports-color@10.2.2)
       adm-zip: 0.6.1
       chalk: 4.1.2
-      copy-dir: 1.3.0
       cross-spawn: 7.1.2
       docker-compose: 0.24.8
-      got: 11.8.6
-      js-yaml: 5.5.1
+      js-yaml: 5.6.1
       ora: 4.1.1
       rimraf: 5.0.10
-      simple-git: 4.2.1(supports-color@10.2.2)
+      simple-git: 4.3.0(supports-color@10.2.2)
       yargs: 17.7.3
     transitivePeerDependencies:
       - '@types/node'
@@ -16240,6 +16310,8 @@ snapshots:
   '@wordpress/escape-html@3.57.0': {}
 
   '@wordpress/escape-html@4.3.0': {}
+
+  '@wordpress/escape-html@4.4.1': {}
 
   '@wordpress/eslint-plugin@27.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript-eslint/parser@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.32)(prettier@3.9.10)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
@@ -16365,6 +16437,8 @@ snapshots:
 
   '@wordpress/hooks@5.3.0': {}
 
+  '@wordpress/hooks@5.4.1': {}
+
   '@wordpress/html-entities@4.57.0': {}
 
   '@wordpress/i18n@6.30.0':
@@ -16378,6 +16452,13 @@ snapshots:
     dependencies:
       '@tannin/sprintf': 1.3.4
       '@wordpress/hooks': 5.3.0
+      gettext-parser: 1.4.0
+      tannin: 1.2.0
+
+  '@wordpress/i18n@7.4.1':
+    dependencies:
+      '@tannin/sprintf': 1.3.4
+      '@wordpress/hooks': 5.4.1
       gettext-parser: 1.4.0
       tannin: 1.2.0
 
@@ -16403,10 +16484,10 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/icons@21.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+  '@wordpress/icons@21.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@wordpress/element': 10.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/primitives': 5.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/element': 10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/primitives': 5.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       change-case: 4.1.2
       react: 19.3.1
       react-dom: 18.3.1(react@19.3.1)
@@ -16447,6 +16528,8 @@ snapshots:
   '@wordpress/is-shallow-equal@5.57.0': {}
 
   '@wordpress/is-shallow-equal@6.3.0': {}
+
+  '@wordpress/is-shallow-equal@6.4.1': {}
 
   '@wordpress/jest-console@9.3.0(jest@30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2))':
     dependencies:
@@ -16494,6 +16577,12 @@ snapshots:
   '@wordpress/keycodes@5.3.0(@types/react@19.3.0)':
     dependencies:
       '@wordpress/i18n': 7.3.0
+    optionalDependencies:
+      '@types/react': 19.3.0
+
+  '@wordpress/keycodes@5.4.1(@types/react@19.3.0)':
+    dependencies:
+      '@wordpress/i18n': 7.4.1
     optionalDependencies:
       '@types/react': 19.3.0
 
@@ -16584,9 +16673,9 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/primitives@5.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+  '@wordpress/primitives@5.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@wordpress/element': 10.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/element': 10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 18.3.1(react@19.3.1)
@@ -16602,11 +16691,17 @@ snapshots:
     dependencies:
       requestidlecallback: 0.3.0
 
+  '@wordpress/priority-queue@4.4.1':
+    dependencies:
+      requestidlecallback: 0.3.0
+
   '@wordpress/private-apis@1.56.0': {}
 
   '@wordpress/private-apis@2.0.0': {}
 
   '@wordpress/private-apis@3.3.0': {}
+
+  '@wordpress/private-apis@3.4.1': {}
 
   '@wordpress/react-inert-value@1.0.0(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
@@ -16614,7 +16709,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@wordpress/react-inert-value@2.3.0(@types/react@19.3.0)(react@19.3.1)':
+  '@wordpress/react-inert-value@2.4.1(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -16665,7 +16760,7 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@wordpress/scripts@37.3.0(ce3ac1781028ffffcb07f8db979000ff)':
+  '@wordpress/scripts@37.3.0(f20b97ed639639686aac9ff1203989a0)':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@pmmmwh/react-refresh-webpack-plugin': 0.6.3(react-refresh@0.14.2)(type-fest@5.10.0)(webpack-dev-server@6.2.0)(webpack@5.113.0)
@@ -16678,7 +16773,7 @@ snapshots:
       '@wordpress/npm-package-json-lint-config': 6.3.0(npm-package-json-lint@6.4.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       '@wordpress/postcss-plugins-preset': 6.3.0(postcss@8.5.34)
       '@wordpress/prettier-config': 5.3.0(wp-prettier@3.9.6)
-      '@wordpress/stylelint-config': 27.3.0(@wordpress/theme@5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
+      '@wordpress/stylelint-config': 27.3.0(@wordpress/theme@5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       adm-zip: 0.6.1
       babel-loader: 9.2.1(@babel/core@7.29.17(supports-color@10.2.2))(webpack@5.113.0)
       browserslist: 4.29.6
@@ -16720,7 +16815,7 @@ snapshots:
       webpack-dev-server: 6.2.0(supports-color@10.2.2)(webpack-cli@5.1.4)(webpack@5.113.0)
     optionalDependencies:
       '@playwright/test': 1.64.1
-      '@wordpress/env': 12.3.0(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)
+      '@wordpress/env': 12.4.1(patch_hash=f0fb031b128f80a4471d8db359181b06be4d512e2e7670b485de8ab181b63fab)(@types/node@26.6.6)(supports-color@10.2.2)
       jest: 30.5.2(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@minify-html/node'
@@ -16786,6 +16881,8 @@ snapshots:
 
   '@wordpress/style-runtime@0.17.0': {}
 
+  '@wordpress/style-runtime@0.18.1': {}
+
   '@wordpress/stylelint-config@26.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lightningcss@1.33.0)(postcss@8.5.32)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
     dependencies:
       '@stylistic/stylelint-plugin': 5.3.1(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
@@ -16804,16 +16901,16 @@ snapshots:
       - react-dom
       - vite
 
-  '@wordpress/stylelint-config@27.3.0(@wordpress/theme@5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
+  '@wordpress/stylelint-config@27.3.0(@wordpress/theme@5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint-scss@7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)))(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
     dependencies:
       '@stylistic/stylelint-plugin': 5.3.1(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
-      '@wordpress/theme-build-tools': 1.2.0(@wordpress/theme@5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
+      '@wordpress/theme-build-tools': 1.2.0(@wordpress/theme@5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       stylelint: 17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       stylelint-config-recommended: 18.0.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       stylelint-config-recommended-scss: 17.0.1(postcss@8.5.34)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
       stylelint-scss: 7.5.0(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))
     optionalDependencies:
-      '@wordpress/theme': 5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/theme': 5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - esbuild
       - lightningcss
@@ -16830,7 +16927,7 @@ snapshots:
       y-protocols: 1.0.7(yjs@13.6.33)
       yjs: 13.6.33
 
-  '@wordpress/theme-build-tools@1.2.0(@wordpress/theme@5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
+  '@wordpress/theme-build-tools@1.2.0(@wordpress/theme@5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(lightningcss@1.33.0)(postcss@8.5.34)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
     dependencies:
       '@babel/parser': 7.29.17
       '@babel/types': 7.29.17
@@ -16839,7 +16936,7 @@ snapshots:
       magic-string: 0.30.21
       postcss-value-parser: 4.2.0
     optionalDependencies:
-      '@wordpress/theme': 5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/theme': 5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       lightningcss: 1.33.0
       postcss: 8.5.34
       stylelint: 17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
@@ -16884,6 +16981,22 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react-dom'
 
+  '@wordpress/theme@5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@wordpress/compose': 9.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/deprecated': 5.4.1
+      '@wordpress/element': 10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/private-apis': 3.4.1
+      '@wordpress/style-runtime': 0.18.1
+      colorjs.io: 0.7.1
+      memize: 2.1.1
+    optionalDependencies:
+      '@types/react': 19.3.0
+      react: 19.3.1
+      react-dom: 18.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react-dom'
+
   '@wordpress/token-list@3.57.0': {}
 
   '@wordpress/ui@0.24.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lightningcss@1.33.0)(postcss@8.5.32)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2))':
@@ -16918,22 +17031,21 @@ snapshots:
       - stylelint
       - vite
 
-  '@wordpress/ui@0.28.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+  '@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@daypicker/react': 10.0.2(@types/react@19.3.0)(react@19.3.1)
-      '@wordpress/a11y': 5.3.0
-      '@wordpress/compose': 9.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/element': 10.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
-      '@wordpress/icons': 21.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/keycodes': 5.3.0(@types/react@19.3.0)
-      '@wordpress/primitives': 5.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/private-apis': 3.3.0
-      '@wordpress/react-inert-value': 2.3.0(@types/react@19.3.0)(react@19.3.1)
-      '@wordpress/style-runtime': 0.17.0
-      '@wordpress/theme': 5.1.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/warning': 4.3.0
+      '@wordpress/a11y': 5.4.1
+      '@wordpress/compose': 9.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/element': 10.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/i18n': 7.4.1
+      '@wordpress/icons': 21.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/keycodes': 5.4.1(@types/react@19.3.0)
+      '@wordpress/primitives': 5.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/react-inert-value': 2.4.1(@types/react@19.3.0)(react@19.3.1)
+      '@wordpress/style-runtime': 0.18.1
+      '@wordpress/theme': 5.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/warning': 4.4.1
       clsx: 2.1.1
       date-fns: 4.4.0
       react: 19.3.1
@@ -16952,6 +17064,10 @@ snapshots:
   '@wordpress/undo-manager@2.3.0':
     dependencies:
       '@wordpress/is-shallow-equal': 6.3.0
+
+  '@wordpress/undo-manager@2.4.1':
+    dependencies:
+      '@wordpress/is-shallow-equal': 6.4.1
 
   '@wordpress/upload-media@0.42.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -16990,37 +17106,39 @@ snapshots:
 
   '@wordpress/warning@4.3.0': {}
 
+  '@wordpress/warning@4.4.1': {}
+
   '@wordpress/worker-threads@1.17.0':
     dependencies:
       comctx: 1.7.6
 
-  '@wp-playground/blueprints@3.1.67':
+  '@wp-playground/blueprints@3.1.71':
     dependencies:
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/progress': 3.1.67
-      '@php-wasm/stream-compression': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
-      '@php-wasm/web-service-worker': 3.1.67
-      '@wp-playground/common': 3.1.67
-      '@wp-playground/storage': 3.1.67
-      '@wp-playground/wordpress': 3.1.67
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/progress': 3.1.71
+      '@php-wasm/stream-compression': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
+      '@php-wasm/web-service-worker': 3.1.71
+      '@wp-playground/common': 3.1.71
+      '@wp-playground/storage': 3.1.71
+      '@wp-playground/wordpress': 3.1.71
       ajv: 8.18.0
 
-  '@wp-playground/cli@3.1.67(supports-color@10.2.2)':
+  '@wp-playground/cli@3.1.71(supports-color@10.2.2)':
     dependencies:
-      '@php-wasm/cli-util': 3.1.67
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/node': 3.1.67
-      '@php-wasm/progress': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
-      '@php-wasm/xdebug-bridge': 3.1.67
-      '@wp-playground/blueprints': 3.1.67
-      '@wp-playground/common': 3.1.67
-      '@wp-playground/storage': 3.1.67
-      '@wp-playground/tools': 3.1.67
-      '@wp-playground/wordpress': 3.1.67
+      '@php-wasm/cli-util': 3.1.71
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/node': 3.1.71
+      '@php-wasm/progress': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
+      '@php-wasm/xdebug-bridge': 3.1.71
+      '@wp-playground/blueprints': 3.1.71
+      '@wp-playground/common': 3.1.71
+      '@wp-playground/storage': 3.1.71
+      '@wp-playground/tools': 3.1.71
+      '@wp-playground/wordpress': 3.1.71
       express: 4.22.2(supports-color@10.2.2)
       fs-extra: 11.1.1
       tmp-promise: 3.0.3
@@ -17031,40 +17149,40 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@wp-playground/common@3.1.67':
+  '@wp-playground/common@3.1.71':
     dependencies:
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
 
-  '@wp-playground/storage@3.1.67':
+  '@wp-playground/storage@3.1.71':
     dependencies:
-      '@php-wasm/stream-compression': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
+      '@php-wasm/stream-compression': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
       '@zip.js/zip.js': 2.7.57
-      isomorphic-git: 1.45.3
+      isomorphic-git: 1.44.19
       octokit: 3.1.2
       pako: 1.0.11
       sha.js: 2.4.12
 
-  '@wp-playground/tools@3.1.67':
+  '@wp-playground/tools@3.1.71':
     dependencies:
-      '@php-wasm/node': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
-      '@wp-playground/blueprints': 3.1.67
-      '@wp-playground/common': 3.1.67
-      '@wp-playground/wordpress': 3.1.67
+      '@php-wasm/node': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
+      '@wp-playground/blueprints': 3.1.71
+      '@wp-playground/common': 3.1.71
+      '@wp-playground/wordpress': 3.1.71
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@wp-playground/wordpress@3.1.67':
+  '@wp-playground/wordpress@3.1.71':
     dependencies:
-      '@php-wasm/logger': 3.1.67
-      '@php-wasm/universal': 3.1.67
-      '@php-wasm/util': 3.1.67
-      '@wp-playground/common': 3.1.67
+      '@php-wasm/logger': 3.1.71
+      '@php-wasm/universal': 3.1.71
+      '@php-wasm/util': 3.1.71
+      '@wp-playground/common': 3.1.71
       zstddec: 0.2.0
 
   '@xtuc/ieee754@1.2.0': {}
@@ -17079,6 +17197,11 @@ snapshots:
     dependencies:
       mime-types: 2.1.35
       negotiator: 0.6.3
+
+  accepts@1.3.9:
+    dependencies:
+      mime-types: 2.1.35
+      negotiator: 0.6.5
 
   accepts@2.0.0:
     dependencies:
@@ -17197,6 +17320,8 @@ snapshots:
   argparse@2.0.1: {}
 
   argparse@3.0.4: {}
+
+  argparse@3.0.5: {}
 
   argue-cli@3.2.0: {}
 
@@ -17518,7 +17643,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.4.24
       on-finished: 2.4.2
-      qs: 6.16.2
+      qs: 6.16.3
       raw-body: 2.5.3
       type-is: 1.6.18
       unpipe: 1.0.0
@@ -17554,6 +17679,10 @@ snapshots:
       concat-map: 0.0.1
 
   brace-expansion@5.0.12:
+    dependencies:
+      balanced-match: 4.0.4
+
+  brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
 
@@ -17605,18 +17734,6 @@ snapshots:
   bytes@3.1.2: {}
 
   bytestreamjs@2.0.1: {}
-
-  cacheable-lookup@5.0.4: {}
-
-  cacheable-request@7.0.4:
-    dependencies:
-      clone-response: 1.0.3
-      get-stream: 5.2.0
-      http-cache-semantics: 4.3.0
-      keyv: 4.5.4
-      lowercase-keys: 2.0.0
-      normalize-url: 6.1.0
-      responselike: 2.0.1
 
   cacheable@2.5.0:
     dependencies:
@@ -17811,10 +17928,6 @@ snapshots:
       kind-of: 6.0.3
       shallow-clone: 3.0.1
 
-  clone-response@1.0.3:
-    dependencies:
-      mimic-response: 1.0.1
-
   clone@1.0.4: {}
 
   clsx@2.1.1: {}
@@ -17991,8 +18104,6 @@ snapshots:
 
   cookie@0.7.2: {}
 
-  copy-dir@1.3.0: {}
-
   copy-webpack-plugin@14.0.0(webpack@5.113.0):
     dependencies:
       glob-parent: 6.0.2
@@ -18039,7 +18150,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
@@ -18248,8 +18359,6 @@ snapshots:
     dependencies:
       clone: 1.0.4
 
-  defer-to-connect@2.0.1: {}
-
   define-data-property@1.1.4:
     dependencies:
       es-define-property: 1.0.1
@@ -18382,10 +18491,6 @@ snapshots:
   encoding@0.1.13:
     dependencies:
       iconv-lite: 0.6.3
-
-  end-of-stream@1.4.5:
-    dependencies:
-      once: 1.4.0
 
   enhanced-resolve@5.25.1:
     dependencies:
@@ -19058,7 +19163,7 @@ snapshots:
 
   express@4.22.2(supports-color@10.2.2):
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       array-flatten: 1.1.1
       body-parser: 1.20.9(supports-color@10.2.2)
       content-disposition: 0.5.4
@@ -19079,7 +19184,7 @@ snapshots:
       parseurl: 1.3.3
       path-to-regexp: 0.1.13
       proxy-addr: 2.0.8
-      qs: 6.17.1
+      qs: 6.17.2
       range-parser: 1.2.1
       safe-buffer: 5.2.1
       send: 0.19.2(supports-color@10.2.2)
@@ -19345,10 +19450,6 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  get-stream@5.2.0:
-    dependencies:
-      pump: 3.0.4
-
   get-stream@6.0.1: {}
 
   get-stream@8.0.1: {}
@@ -19400,7 +19501,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.12
+      minimatch: 11.0.20
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -19451,20 +19552,6 @@ snapshots:
   globjoin@0.1.4: {}
 
   gopd@1.2.0: {}
-
-  got@11.8.6:
-    dependencies:
-      '@sindresorhus/is': 4.6.0
-      '@szmarczak/http-timer': 4.0.6
-      '@types/cacheable-request': 6.0.3
-      '@types/responselike': 1.0.3
-      cacheable-lookup: 5.0.4
-      cacheable-request: 7.0.4
-      decompress-response: 6.0.0
-      http2-wrapper: 1.0.3
-      lowercase-keys: 2.0.0
-      p-cancelable: 2.1.1
-      responselike: 2.0.1
 
   graceful-fs@4.2.10: {}
 
@@ -19572,8 +19659,6 @@ snapshots:
 
   html-tags@5.1.0: {}
 
-  http-cache-semantics@4.3.0: {}
-
   http-errors@1.8.1:
     dependencies:
       depd: 1.1.2
@@ -19617,11 +19702,6 @@ snapshots:
       micromatch: 4.0.8
     transitivePeerDependencies:
       - supports-color
-
-  http2-wrapper@1.0.3:
-    dependencies:
-      quick-lru: 5.1.1
-      resolve-alpn: 1.2.1
 
   https-proxy-agent@7.0.6(supports-color@10.2.2):
     dependencies:
@@ -19940,7 +20020,7 @@ snapshots:
 
   isobject@3.0.1: {}
 
-  isomorphic-git@1.45.3:
+  isomorphic-git@1.44.19:
     dependencies:
       async-lock: 1.5.0
       clean-git-ref: 2.0.1
@@ -20345,10 +20425,6 @@ snapshots:
       argparse: 1.0.10
       esprima: 4.0.1
 
-  js-yaml@4.3.2:
-    dependencies:
-      argparse: 2.0.1
-
   js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
@@ -20356,6 +20432,10 @@ snapshots:
   js-yaml@5.5.1:
     dependencies:
       argparse: 3.0.4
+
+  js-yaml@5.6.1:
+    dependencies:
+      argparse: 3.0.5
 
   jsdoc-type-pratt-parser@9.2.3:
     dependencies:
@@ -20389,8 +20469,6 @@ snapshots:
       - utf-8-validate
 
   jsesc@3.1.0: {}
-
-  json-buffer@3.0.1: {}
 
   json-parse-better-errors@1.0.2: {}
 
@@ -20456,10 +20534,6 @@ snapshots:
   katex@0.18.10:
     dependencies:
       commander: 15.1.0
-
-  keyv@4.5.4:
-    dependencies:
-      json-buffer: 3.0.1
 
   keyv@5.6.0:
     dependencies:
@@ -20721,13 +20795,11 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  lowercase-keys@2.0.0: {}
-
   lru-cache@10.4.3: {}
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.5.4: {}
+  lru-cache@11.6.4: {}
 
   lru-cache@5.1.1:
     dependencies:
@@ -21110,8 +21182,6 @@ snapshots:
 
   mimic-fn@4.0.0: {}
 
-  mimic-response@1.0.1: {}
-
   mimic-response@3.1.0: {}
 
   min-indent@1.0.1: {}
@@ -21126,6 +21196,11 @@ snapshots:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
+
+  minimatch@11.0.20:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.9
+      brace-expansion: 5.1.6
 
   minimatch@3.1.5:
     dependencies:
@@ -21213,6 +21288,8 @@ snapshots:
 
   negotiator@0.6.4: {}
 
+  negotiator@0.6.5: {}
+
   negotiator@1.1.0:
     dependencies:
       content-type: 2.1.0
@@ -21277,8 +21354,6 @@ snapshots:
       validate-npm-package-license: 3.0.4
 
   normalize-path@3.0.0: {}
-
-  normalize-url@6.1.0: {}
 
   normalize-url@9.0.1: {}
 
@@ -21458,8 +21533,6 @@ snapshots:
       object-keys: 1.1.1
       safe-push-apply: 1.0.0
 
-  p-cancelable@2.1.1: {}
-
   p-each-series@3.0.0: {}
 
   p-event@6.0.1:
@@ -21605,7 +21678,7 @@ snapshots:
 
   path-scurry@3.0.3:
     dependencies:
-      lru-cache: 11.5.4
+      lru-cache: 11.6.4
       minipass: 7.1.3
 
   path-to-regexp@0.1.13: {}
@@ -21960,11 +22033,6 @@ snapshots:
 
   proxy-agent-negotiate@1.1.0: {}
 
-  pump@3.0.4:
-    dependencies:
-      end-of-stream: 1.4.5
-      once: 1.4.0
-
   punycode.js@2.3.1: {}
 
   punycode@2.3.1: {}
@@ -21995,7 +22063,7 @@ snapshots:
     dependencies:
       hookified: 2.2.0
 
-  qs@6.16.2:
+  qs@6.16.3:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
@@ -22005,11 +22073,14 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
+  qs@6.17.2:
+    dependencies:
+      es-define-property: 1.0.1
+      side-channel: 1.1.1
+
   queue-microtask@1.2.3: {}
 
   quick-lru@4.0.1: {}
-
-  quick-lru@5.1.1: {}
 
   range-parser@1.2.1: {}
 
@@ -22264,8 +22335,6 @@ snapshots:
 
   reserved-identifiers@1.2.0: {}
 
-  resolve-alpn@1.2.1: {}
-
   resolve-bin@1.0.1:
     dependencies:
       find-parent-dir: 0.3.1
@@ -22302,10 +22371,6 @@ snapshots:
       object-keys: 1.1.1
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
-
-  responselike@2.0.1:
-    dependencies:
-      lowercase-keys: 2.0.0
 
   restore-cursor@3.1.0:
     dependencies:
@@ -22399,6 +22464,8 @@ snapshots:
       '@parcel/watcher': 2.6.0
 
   sax@1.6.1: {}
+
+  sax@2.0.0: {}
 
   saxes@6.0.0:
     dependencies:
@@ -22631,12 +22698,12 @@ snapshots:
       once: 1.4.0
       simple-concat: 1.0.1
 
-  simple-git@4.2.1(supports-color@10.2.2):
+  simple-git@4.3.0(supports-color@10.2.2):
     dependencies:
       '@kwsites/file-exists': 1.1.1(supports-color@10.2.2)
       '@kwsites/promise-deferred': 1.1.1
       '@simple-git/args-pathspec': 1.0.4
-      '@simple-git/argv-parser': 3.1.1
+      '@simple-git/argv-parser': 3.1.3
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
@@ -23774,6 +23841,8 @@ snapshots:
 
   ws@8.23.1: {}
 
+  ws@8.23.2: {}
+
   wsl-utils@1.0.1:
     dependencies:
       is-wsl: 3.1.1
@@ -23787,7 +23856,7 @@ snapshots:
 
   xml2js@0.6.2:
     dependencies:
-      sax: 1.6.1
+      sax: 2.0.0
       xmlbuilder: 11.0.1
 
   xmlbuilder@11.0.1: {}
