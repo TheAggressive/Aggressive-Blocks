@@ -435,6 +435,18 @@ class Copyright {
 			return '';
 		}
 
+		/**
+		 * Filters whether the block describes the business in Schema.org data.
+		 *
+		 * Off while Rank Math is active: it publishes the same Organization and
+		 * WebSite IDs, and a second name for them contradicts it.
+		 *
+		 * @param bool $enabled Whether to output the schema.
+		 */
+		if ( ! apply_filters( 'aggressive_apparel_copyright_schema_enabled', ! defined( 'RANK_MATH_VERSION' ) ) ) {
+			return '';
+		}
+
 		$home = home_url( '/' );
 		$data = array(
 			'@context' => 'https://schema.org',
