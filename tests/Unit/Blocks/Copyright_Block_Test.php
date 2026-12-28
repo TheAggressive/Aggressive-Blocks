@@ -44,6 +44,7 @@ class Copyright_Block_Test extends WP_UnitTestCase {
 		remove_all_filters( 'aggressive_apparel_copyright_parts' );
 		remove_all_filters( 'aggressive_apparel_copyright_html' );
 		remove_all_filters( 'aggressive_apparel_copyright_schema' );
+		remove_all_filters( 'aggressive_apparel_copyright_schema_enabled' );
 		remove_all_filters( 'aggressive_apparel_copyright_legal_links' );
 		delete_option( Legal_Identity::LEGAL_NAME_OPTION );
 		delete_option( Legal_Identity::TERMS_PAGE_OPTION );
@@ -384,6 +385,24 @@ class Copyright_Block_Test extends WP_UnitTestCase {
 				array( 'ownerSource' => 'legal_name' )
 			)
 		);
+	}
+
+	/**
+	 * The schema stays out when another source already describes the business.
+	 */
+	public function test_schema_can_be_left_to_an_seo_plugin(): void {
+		add_filter( 'aggressive_apparel_copyright_schema_enabled', '__return_false' );
+
+		$html = $this->render(
+			array(
+				'ownerSource' => 'custom',
+				'ownerName'   => 'Schema Co',
+				'showSchema'  => true,
+			)
+		);
+
+		$this->assertStringNotContainsString( 'application/ld+json', $html );
+		$this->assertStringContainsString( 'Schema Co', $html );
 	}
 
 	/**
