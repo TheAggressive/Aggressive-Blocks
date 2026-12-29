@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: aggressive-blocks.php
-#: includes/Update/class-plugin-updates.php:279
+#: includes/Update/class-plugin-updates.php:283
 msgid "Reusable Gutenberg blocks extracted from Aggressive Apparel."
 msgstr ""
 
@@ -311,15 +311,15 @@ msgstr ""
 msgid "The Aggressive Blocks update failed its SHA-256 integrity check, so it was not installed."
 msgstr ""
 
-#: includes/Update/class-plugin-updates.php:239
+#: includes/Update/class-plugin-updates.php:243
 msgid "Aggressive Blocks updates are disabled on this installation."
 msgstr ""
 
-#: includes/Update/class-plugin-updates.php:281
+#: includes/Update/class-plugin-updates.php:285
 msgid "Reusable Gutenberg blocks extracted from Aggressive Apparel. Updates come from verified GitHub releases."
 msgstr ""
 
-#: includes/Update/class-plugin-updates.php:285
+#: includes/Update/class-plugin-updates.php:289
 msgid "No release notes were published."
 msgstr ""
 
