@@ -17,6 +17,19 @@ const verifier = path.join(repo, 'bin/ci/verify-version-sync.sh');
 const sync = path.join(repo, 'bin/release/sync-version.sh');
 const newVersion = '12.34.56';
 
+// Git hooks export repository paths that override cwd, even for git init.
+// Keep the fixture's commits and the verifier inside its temporary repo.
+const fixtureEnv = { ...process.env };
+const gitVariables = execFileSync('git', ['rev-parse', '--local-env-vars'], {
+  encoding: 'utf8',
+})
+  .trim()
+  .split('\n');
+for (const name of gitVariables) {
+  // runScript overlays these values on process.env. Node omits undefined keys.
+  fixtureEnv[name] = undefined;
+}
+
 after(cleanup);
 
 function checkStamp({ addChange, publishedVersion = newVersion } = {}) {
@@ -24,6 +37,7 @@ function checkStamp({ addChange, publishedVersion = newVersion } = {}) {
   const git = (...args) =>
     execFileSync('git', args, {
       cwd: root,
+      env: fixtureEnv,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -75,7 +89,7 @@ function checkStamp({ addChange, publishedVersion = newVersion } = {}) {
   return runScript(verifier, {
     args: [base, newVersion],
     cwd: root,
-    env: { GITHUB_REPOSITORY: 'test/plugin' },
+    env: { ...fixtureEnv, GITHUB_REPOSITORY: 'test/plugin' },
     path: `${stubs}:${process.env.PATH}`,
   });
 }
