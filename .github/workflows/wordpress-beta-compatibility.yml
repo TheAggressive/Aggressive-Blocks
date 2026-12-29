@@ -25,7 +25,8 @@ env:
 jobs:
   e2e:
     name: 🧪 Latest WordPress Beta/RC
-    runs-on: ubuntu-latest
+    # Match the release browser jobs. WebKit needs Ubuntu 24.04's ICU 74.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
 
     steps:
