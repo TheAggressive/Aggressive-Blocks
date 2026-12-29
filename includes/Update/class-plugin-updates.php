@@ -215,9 +215,13 @@ final class Plugin_Updates {
 	 */
 	public function verify_download( $reply, $package, $upgrader = null, array $hook_extra = array() ) {
 		unset( $upgrader );
-		$is_update = 'update' === ( $hook_extra['action'] ?? null )
-			&& 'plugin' === ( $hook_extra['type'] ?? null )
-			&& plugin_basename( AGGRESSIVE_BLOCKS_FILE ) === ( $hook_extra['plugin'] ?? null );
+		// Bulk upgrades pass the plugin and its backup details without action or type.
+		$is_bulk_update   = ! isset( $hook_extra['action'] ) && ! isset( $hook_extra['type'] )
+			&& 'plugins' === ( $hook_extra['temp_backup']['dir'] ?? null );
+		$is_single_update = 'update' === ( $hook_extra['action'] ?? null )
+			&& 'plugin' === ( $hook_extra['type'] ?? null );
+		$is_update        = plugin_basename( AGGRESSIVE_BLOCKS_FILE ) === ( $hook_extra['plugin'] ?? null )
+			&& ( $is_bulk_update || $is_single_update );
 
 		if (
 			is_wp_error( $reply )

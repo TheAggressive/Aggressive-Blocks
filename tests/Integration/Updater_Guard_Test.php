@@ -176,6 +176,22 @@ class Updater_Guard_Test extends WP_UnitTestCase {
 			$this->assertWPError( $result );
 			$this->assertSame( 'aggressive_blocks_update_disabled', $result->get_error_code() );
 
+			// Plugin_Upgrader::bulk_upgrade() omits action and type.
+			$bulk = array(
+				'plugin'      => $plugin,
+				'temp_backup' => array(
+					'slug' => dirname( $plugin ),
+					'src'  => WP_PLUGIN_DIR,
+					'dir'  => 'plugins',
+				),
+			);
+			$result = apply_filters( 'upgrader_pre_download', false, $package, null, $bulk );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggressive_blocks_update_disabled', $result->get_error_code() );
+
+			$bulk['plugin'] = 'other/other.php';
+			$this->assertFalse( apply_filters( 'upgrader_pre_download', false, 'https://example.org/other.zip', null, $bulk ) );
+
 			$action['action'] = 'install';
 			$this->assertFalse( apply_filters( 'upgrader_pre_download', false, $package, null, $action ) );
 			$this->assertSame( 0, $http_calls );
