@@ -90,10 +90,20 @@ check(
 
 check(
   betaWorkflow.includes('pnpm ci:env:reset') &&
-    betaWorkflow.includes('pnpm ci:env:beta') &&
-    betaWorkflow.includes('pnpm ci:env:check') &&
     !betaWorkflow.includes('pnpm env:start'),
   'The beta workflow must never call local Studio lifecycle commands.'
+);
+
+const betaUpdate = betaWorkflow.indexOf('pnpm ci:env:beta');
+const betaActivation = betaWorkflow.indexOf(
+  'bash bin/ci/wp-env.sh run cli wp plugin activate aggressive-blocks'
+);
+const betaHealthCheck = betaWorkflow.indexOf('pnpm ci:env:check');
+check(
+  betaUpdate !== -1 &&
+    betaUpdate < betaActivation &&
+    betaActivation < betaHealthCheck,
+  'The beta workflow must activate the mapped plugin after the core update and before the health check.'
 );
 
 check(
